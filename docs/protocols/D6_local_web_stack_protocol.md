@@ -53,15 +53,15 @@ To prevent local tools from looking like dated 2010s admin panels, enforce a cle
 
 1. **100% English Application UI:**
    * Every visible text string inside the web application—including navigation labels, tab titles, button text, input placeholders, empty-state messages, tooltips, status bar text, and browser dialogs (`window.alert`, `window.confirm`, `window.prompt`)—**MUST be written in clear, natural English**.
-   * Never mix Thai UI labels or Thai placeholder copy into HTML or JS string literals unless the user explicitly requests a localized Thai interface.
-2. **100% Thai In-Code Comments (`Doc D3` Alignment):**
-   * All developer comments (`//`, `/* */`, `<!-- -->`, `#`) inside `.py`, `.js`, and `.html` files **MUST remain in Thai** to preserve seamless explanation and boundary tracking (`[BASELINE]`, `[PATCH]`, `[LOCKED]`).
+   * Never mix non-English UI labels or placeholder copy into HTML or JS string literals unless the user explicitly requests a localized interface.
+2. **Consistent In-Code Comments (`Doc D3` Alignment):**
+   * All developer comments (`//`, `/* */`, `<!-- -->`, `#`) inside `.py`, `.js`, and `.html` files **MUST stay consistent in the user's preferred language** (Thai in the original workflow) to preserve seamless explanation and boundary tracking (`[BASELINE]`, `[PATCH]`, `[LOCKED]`).
 
 ## ✅ LAYER 5: LOCAL WEB APP DEFINITION OF DONE (DoD)
 
 Before delivering or signing off on any Local Web App UI:
 
 - [ ] **Zero UI Emojis:** All buttons, tabs, badges, and alerts use crisp Line SVG icons instead of OS emojis.
-- [ ] **100% English UI Copy:** Zero Thai strings in HTML text, placeholders, or JS `alert()`/`prompt()`/`confirm()` calls.
-- [ ] **100% Thai Code Comments:** All comments remain clear Thai explaining structure and patches.
+- [ ] **100% English UI Copy:** Clean English in HTML text, placeholders, and JS `alert()`/`prompt()`/`confirm()` calls (unless localized UI is requested).
+- [ ] **Consistent Code Comments:** All comments remain clear in the user's preferred language explaining structure and patches.
 - [ ] **Modular & Offline-Safe:** Clean split between `server.py`, `index.html`, and `js/*.js` with graceful offline rendering.

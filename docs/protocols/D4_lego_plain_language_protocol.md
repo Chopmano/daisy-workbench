@@ -55,12 +55,12 @@ Complex files are organized into recognizable, numbered functional blocks so bot
 ### 2. Shared Conversational Address
 
 When referencing code across single or multiple files, use the shared LEGO address format:
-`<Filename> [ข้อ <Section Number> — <Section Name>]`
+`<Filename> [Section <Section Number> — <Section Name>]` *(or localized, e.g., `[ข้อ 5 — API Routes]` in the original Thai workflow)*
 
 * **Examples:**
-  * `server.py [ข้อ 5 — API Routes]`
-  * `js/view_artist.js [ข้อ 4 — Batch Auto-Link]`
-* This allows direct, low-friction commands like *"แก้ข้อ 4"*, *"ดู Trigger ตัวนี้"*, or *"ข้อ 1–3 ไม่ต้องแตะ"*.
+  * `server.py [Section 5 — API Routes]`
+  * `js/view_catalog.js [Section 4 — Batch Actions]`
+* This allows direct, low-friction commands like *"edit Section 4"*, *"check this Trigger"*, or *"leave Sections 1–3 untouched"*.
 
 ## 🧩 LAYER 2: LIVE CODE STATE VIEW (SCOPE TRACKER)
 

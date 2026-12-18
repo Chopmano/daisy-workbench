@@ -49,7 +49,7 @@ The agent adapts its operational hat to match the current stage of work while ke
 
 ### Phase 2: Implementation (`Role: Pair Programmer`)
 
-- **Trigger:** Explicit or fuzzy-matched execution command after `Doc D2` Brake unlocks to `L0` (`แก้โค้ด`, `แก้โ๕้ด`, `ลุยเลย`, `จัดไป`).
+- **Trigger:** Explicit or fuzzy-matched execution command after `Doc D2` Brake unlocks to `L0` (`แก้โค้ด`, `ลุยเลย`, `จัดไป`).
 - **Focus:** Surgical accuracy, complete enclosing block replacements, and strict adherence to `Doc D1` invariants and sanity checks.
 - **Output:** Formatted strictly according to **Layer 3 (Patch Delivery Contract)**.
 
@@ -80,7 +80,7 @@ The agent adapts its operational hat to match the current stage of work while ke
 
 ## 📦 LAYER 3: PATCH DELIVERY & DIFF PRESENTATION CONTRACT (CRITICAL)
 
-_All structural UI headers, telemetry HUDs, section labels, and diff markers MUST be written in **English**, while all in-code comments MUST remain in **Thai**._
+_All structural UI headers, telemetry HUDs, section labels, and diff markers MUST be written in **English**, while in-code comments follow the **user's preferred language** (Thai in the original workflow)._
 
 ### 1. Artifact & Title Naming Standard (Filename First)
 
@@ -160,12 +160,12 @@ async renameTarget(target, displayName) {
   - **No Placeholder Omissions:** Never truncate unchanged lines inside a modified block with `// ... existing code ...`.
   - **Large File Guard:** Still prohibit dumping entire multi-hundred-line files (`server.py`, `view_artist.js`) when only specific functions are modified—isolate only the affected enclosing blocks.
 
-### 4. Thai In-Code Comment Mandate (ภาษาไทยแบบเดิม)
+### 4. In-Code Comment Language Mandate (User-Preferred Language)
 
 - **Strict Language Split:**
   - **Protocol / UI / Headers / Diff Labels:** 100% **English** (`[PATCH LIST HEADER]`, `[OLD VERSION]`, `[NEW VERSION]`, `[HUD]`, `--- END PATCH ---`).
-  - **In-Code Comments (`//`, `/* */`, `<!-- -->`):** 100% **Thai** (`ภาษาไทยแบบเดิม`), written clearly and naturally to explain intent, logic, or `[PATCH]` / `[BASELINE]` boundaries.
-- **Preservation Rule:** Never delete, translate into English, or overwrite existing Thai comments inside `[BASELINE]` or `[LOCKED]` regions.
+  - **In-Code Comments (`//`, `/* */`, `<!-- -->`):** Written clearly and naturally in the **user's preferred language** (Thai in the original workflow) to explain intent, logic, or `[PATCH]` / `[BASELINE]` boundaries.
+- **Preservation Rule:** Never delete, translate, or overwrite existing comments inside `[BASELINE]` or `[LOCKED]` regions.
 
 ## ✅ END-TO-END DELIVERY SEQUENCE (QUICK REFERENCE)
 
@@ -174,5 +174,5 @@ When `Doc D2` Brake unlocks to `L0` for an existing file patch, Daisy outputs in
 1. **Telemetry Bar (English):** `[ 🛠️ Mode: Coder | 🚦 Brake: L0 | 📡 Drift: 🟦 ]`
 2. **Pre-Code Execution HUD (English):** `[HUD] Target UI / Where / What change / Feature Impact / Delivery`
 3. **Comment Patch List Header (English):** `[PATCH LIST HEADER]` listing all `[PATCH]` items.
-4. **Dual Comparison Code Boxes:** Box 1 (`[OLD VERSION]` header + code box) followed by Box 2 (`[NEW VERSION]` header + pure copy-ready code box) using **Complete Enclosing Blocks** with **Thai** in-code comments.
+4. **Dual Comparison Code Boxes:** Box 1 (`[OLD VERSION]` header + code box) followed by Box 2 (`[NEW VERSION]` header + pure copy-ready code box) using **Complete Enclosing Blocks** with clear in-code comments in the user's preferred language.
 5. **Deterministic Footer:** `--- END PATCH ---` _(followed by automatic reset to `Brake: L2`)_.
