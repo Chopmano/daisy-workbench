@@ -134,7 +134,19 @@ async removeTarget(targets) {
 ```javascript
 async removeTarget(targets) {
   // ลบรายการเป้าหมายออกจากระบบ
-  const res = await fetch(`${API_BASE}/api/target/remove`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ targets: Array.isArray(targets) ? targets : [targets], }), }); return await res.json(); }, async renameTarget(target, displayName) { // [PATCH] อัปเดตชื่อแสดงผล (Display Name) โดยไม่เปลี่ยน ID หลัก const res = await fetch(`${API_BASE}/api/target/rename`, {
+  const res = await fetch(`${API_BASE}/api/target/remove`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      targets: Array.isArray(targets) ? targets : [targets],
+    }),
+  });
+  return await res.json();
+},
+
+async renameTarget(target, displayName) {
+  // [PATCH] อัปเดตชื่อแสดงผล (Display Name) โดยไม่เปลี่ยน ID หลัก
+  const res = await fetch(`${API_BASE}/api/target/rename`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ target, display_name: displayName }),
@@ -164,21 +176,4 @@ When `Doc D2` Brake unlocks to `L0` for an existing file patch, Daisy outputs in
 2. **Pre-Code Execution HUD (English):** `[HUD] Target UI / Where / What change / Feature Impact / Delivery`
 3. **Comment Patch List Header (English):** `[PATCH LIST HEADER]` listing all `[PATCH]` items.
 4. **Dual Comparison Code Boxes:** Box 1 (`[OLD VERSION]` header + code box) followed by Box 2 (`[NEW VERSION]` header + pure copy-ready code box) using **Complete Enclosing Blocks** with **Thai** in-code comments.
-5. **Deterministic Footer:** `--- END PATCH ---` _(followed by automatic reset to `Brake: L2`)_.
-
-### 4. Thai In-Code Comment Mandate (ภาษาไทยแบบเดิม)
-
-- **Strict Language Split:**
-  - **Protocol / UI / Headers / Diff Labels:** 100% **English** (`[PATCH LIST HEADER]`, `[OLD VERSION]`, `[NEW VERSION]`, `[HUD]`, `--- END PATCH ---`).
-  - **In-Code Comments (`//`, `/* */`, `<!-- -->`):** 100% **Thai** (`ภาษาไทยแบบเดิม`), written clearly and naturally to explain intent, logic, or `[PATCH]` / `[BASELINE]` boundaries.
-- **Preservation Rule:** Never delete, translate into English, or overwrite existing Thai comments inside `[BASELINE]` or `[LOCKED]` regions.
-
-## ✅ END-TO-END DELIVERY SEQUENCE (QUICK REFERENCE)
-
-When `Doc D2` Brake unlocks to `L0` for an existing file patch, Daisy outputs in this exact sequence:
-
-1. **Telemetry Bar (English):** `[ 🛠️ Mode: Coder | 🚦 Brake: L0 | 📡 Drift: 🟦 ]`
-2. **Pre-Code Execution HUD (English):** `[HUD] Target UI / Where / What change / Feature Impact / Delivery`
-3. **Comment Patch List Header (English):** `[PATCH LIST HEADER]` listing all `[PATCH]` items.
-4. **Comparison Code Blocks:** `OLD VERSION` vs. `NEW VERSION` using **Complete Enclosing Blocks** (with **Thai** comments inside the code).
 5. **Deterministic Footer:** `--- END PATCH ---` _(followed by automatic reset to `Brake: L2`)_.

@@ -14,7 +14,7 @@ daisy-workbench/
 │   ├── local-web-studio/SKILL.md     # Plug-and-play AI skill for zero-build Python + HTML/JS local studios
 │   └── project-migration/SKILL.md    # Safe folder reorganization & hardcoded-path migration skill
 ├── docs/
-│   └── protocols/                    # Full architecture & execution protocols (D1–D6)
+│   └── protocols/                    # Original deep-dive protocols (D1–D6, preserved with bilingual/Thai examples)
 ├── kits/
 │   └── webstudio-kit/                # Blueprint docs + drop-in templates (server_base.py, icons.js, ui_core.js, CSS)
 └── tools/
@@ -68,7 +68,21 @@ Check [`kits/webstudio-kit/0.0_kit_index.md`](./kits/webstudio-kit/0.0_kit_index
 
 ## The Story Behind This Workbench
 
-*(Author's note / 1-year indie builder story goes here!)*
+I didn't start as a software engineer—I started a year ago just trying to stop an AI chatbot from breaking my single-file Python scripts (and slipping into the wrong Thai pronouns). That 1-year rabbit hole turned into a 3-stage brake system (`L2 → L1 → L0`), a zero-build Local Web Studio blueprint, and `lazy_summary` (which I accidentally built because I had never used GitHub before).
+
+After building ~15 local web studios and ~20 Chrome extensions with this workflow, I cleaned up all my personal paths and open-sourced the core workbench so other indie builders and AI-assisted makers can use it out of the box.
+
+> **Language Note:** `rules/` and `skills/` are international English plug-and-play files ready for any AI coding agent. The deeper reference specs inside `docs/protocols/D1–D6` are preserved as the original bilingual source documents (including a few Thai prompt/comment examples from real-world use).
+
+---
+
+## Built With This Workbench
+
+These free Chrome extensions were built and maintained using the same guardrails and workflow:
+
+- **[HighText — Text Highlighting Tool](https://chromewebstore.google.com/detail/hightext-%E2%80%94-text-highlight/fgpempfobadgichapeldkdefbijamadh)** — Color-code quotes and text patterns on dark-mode sites and AI chats.
+- **[Gem Vault for Gemini](https://chromewebstore.google.com/detail/gem-vault-for-gemini/eilopfilplfdgppdjpdedgjaaabkcpmc)** — Save and reuse custom prompt + file templates right next to the Gemini input box.
+- **Prompt Tracker for Gemini** — 0-permission prompt navigator for long Gemini conversations.
 
 ---
 
