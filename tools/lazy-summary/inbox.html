@@ -1,0 +1,659 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Idea Chat Inbox — Lazy Summary Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230ea5e9%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2243%22%20text-anchor%3D%22middle%22%20font-family%3D%22system-ui%2CSegoe%20UI%2CArial%2Csans-serif%22%20font-size%3D%2232%22%20font-weight%3D%22800%22%20fill%3D%22%23ffffff%22%3EID%3C%2Ftext%3E%3C%2Fsvg%3E" />
+  <style>
+    /* =========================================================================
+     * [BASELINE] สไตล์ Daylight + Dark Mode (body.dark-cms) รองรับ iPad Safari & Desktop
+     * ========================================================================= */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --user-bg: #4f46e5;
+      --user-text: #ffffff;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    body.dark-cms {
+      --bg: #0b1220;
+      --surface: #1e293b;
+      --surface-soft: #0f172a;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #818cf8;
+      --accent-soft: #1e1b4b;
+      --ok: #34d399;
+      --ok-soft: #064e3b;
+      --warn: #fbbf24;
+      --warn-soft: #451a03;
+      --user-bg: #4f46e5;
+      --user-text: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .app-shell {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* แถบหัวด้านบน */
+    .topbar {
+      height: 54px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #0ea5e9;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 14.5px; font-weight: 700; margin: 0; }
+    .brand-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+    .nav-row { display: flex; align-items: center; gap: 6px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 8px; }
+
+    /* โครงสร้าง 2 คอลัมน์ (Sidebar รายการไอเดีย + ห้องแชทขวา) */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+    }
+    @media (max-width: 780px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar.hidden-mobile { display: none; }
+      .chat-pane.hidden-mobile { display: none; }
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .sidebar-head {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .thread-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .thread-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .thread-item:hover { background: var(--surface-soft); }
+    .thread-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .thread-title {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .thread-meta {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-family: var(--mono);
+      font-weight: 600;
+    }
+    .b-pending { background: var(--warn-soft); color: var(--warn); }
+    .b-replied { background: var(--ok-soft); color: var(--ok); }
+    .b-done { background: var(--surface-soft); color: var(--muted); }
+
+    /* พื้นที่แชทฝั่งขวา */
+    .chat-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--bg);
+    }
+    .chat-head {
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chat-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg-row { display: flex; flex-direction: column; max-width: 82%; }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
+
+    .bubble {
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .msg-row.user .bubble {
+      background: var(--user-bg);
+      color: var(--user-text);
+      border-bottom-right-radius: 4px;
+    }
+    .msg-row.assistant .bubble {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .bubble pre {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      margin: 8px 0;
+    }
+    .bubble code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: rgba(148, 163, 184, 0.18);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .msg-time {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-top: 4px;
+    }
+
+    .waiting-pill {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+    /* กล่องพิมพ์ข้อความด้านล่าง */
+    .composer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .composer-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .select, .textarea {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .select:focus, .textarea:focus { border-color: var(--accent); }
+    .select { padding: 6px 10px; font-size: 12px; max-width: 100%; }
+    .textarea {
+      flex: 1;
+      padding: 9px 12px;
+      resize: none;
+      min-height: 42px;
+      max-height: 140px;
+      line-height: 1.45;
+    }
+    .empty-chat {
+      margin: auto;
+      text-align: center;
+      max-width: 380px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Idea Chat Inbox</h1>
+          <div class="brand-sub" id="lbl-sync-status">Auto-sync 5s · JSON Bridge to Antigravity</div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <a href="/" class="btn" title="Back to Studio">Studio</a>
+        <a href="/ecosystem" class="btn" title="Open Ecosystem Radar">Ecosystem</a>
+        <button class="btn" id="btn-theme" onclick="toggleTheme()" title="Toggle Light / Dark Theme">
+          <span id="theme-icon"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. MAIN CHAT WORKSPACE -->
+    <div class="workspace">
+      <!-- แถบซ้าย: รายการกระทู้ไอเดีย -->
+      <aside class="sidebar" id="sidebar-pane">
+        <div class="sidebar-head">
+          <strong style="font-size:13px">Ideas (<span id="lbl-thread-count">0</span>)</strong>
+          <button class="btn btn-primary btn-xs" onclick="startNewThread()">+ New Idea</button>
+        </div>
+        <div class="thread-list" id="thread-list"></div>
+      </aside>
+
+      <!-- แถบขวา: ห้องแชท -->
+      <section class="chat-pane" id="chat-pane">
+        <div class="chat-head" id="chat-head">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0">
+            <button class="btn btn-xs" id="btn-back-mobile" onclick="showMobileList()" style="display:none">Back</button>
+            <div style="min-width:0">
+              <div id="chat-title" style="font-size:13.5px;font-weight:700">New Idea</div>
+              <div id="chat-target-path" class="brand-sub">Select a target PJ or Extension below</div>
+            </div>
+          </div>
+          <div id="chat-actions" style="display:flex;gap:6px"></div>
+        </div>
+
+        <div class="chat-stream" id="chat-stream"></div>
+
+        <!-- กล่องส่งข้อความ -->
+        <div class="composer">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <label for="sel-target" style="font-size:11px;color:var(--muted);font-family:var(--mono)">TARGET:</label>
+            <select id="sel-target" class="select"></select>
+          </div>
+          <div class="composer-row">
+            <textarea
+              id="inp-msg"
+              class="textarea"
+              rows="2"
+              placeholder="Drop a feature idea or bug note... (Enter to send, Shift+Enter for newline)"
+            ></textarea>
+            <button class="btn btn-primary" id="btn-send" onclick="sendIdea()" style="height:42px;padding:0 16px">Send</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+     * [BASELINE] สถานะหลักของ Idea Chat Inbox (Auto-Refresh 5s เมื่อ updated_at เปลี่ยน)
+     * ========================================================================= */
+    const State = {
+      updatedAt: "",
+      threads: [],
+      targets: [],
+      activeThreadId: null,
+      sending: false,
+    };
+
+    const ICONS = {
+      sun: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+      moon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+    };
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // แปลง Markdown พื้นฐานสำหรับฟองคำตอบ L1 Plan ของ Antigravity อย่างปลอดภัย
+    function renderMarkdownLite(raw) {
+      let safe = esc(raw);
+      safe = safe.replace(/```([\s\S]*?)```/g, (_, code) => `<pre>${code.trim()}</pre>`);
+      safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      safe = safe.replace(/\n/g, "<br>");
+      return safe;
+    }
+
+    function applyTheme() {
+      const isDark = (localStorage.getItem("lazy_studio_theme") || "light") === "dark";
+      document.body.classList.toggle("dark-cms", isDark);
+      document.getElementById("theme-icon").innerHTML = isDark ? ICONS.sun : ICONS.moon;
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.contains("dark-cms");
+      localStorage.setItem("lazy_studio_theme", isDark ? "light" : "dark");
+      applyTheme();
+    }
+
+    function showMobileList() {
+      document.getElementById("sidebar-pane").classList.remove("hidden-mobile");
+      document.getElementById("chat-pane").classList.add("hidden-mobile");
+    }
+
+    function showMobileChat() {
+      if (window.innerWidth <= 780) {
+        document.getElementById("sidebar-pane").classList.add("hidden-mobile");
+        document.getElementById("chat-pane").classList.remove("hidden-mobile");
+        document.getElementById("btn-back-mobile").style.display = "inline-flex";
+      } else {
+        document.getElementById("btn-back-mobile").style.display = "none";
+      }
+    }
+
+    function populateTargets() {
+      const sel = document.getElementById("sel-target");
+      if (!sel || !State.targets.length) return;
+      const cur = sel.value;
+      sel.innerHTML = State.targets.map((t) =>
+        `<option value="${esc(t.path)}" data-name="${esc(t.name)}">${esc(t.name)}</option>`
+      ).join("");
+      if (cur && State.targets.some((t) => t.path === cur)) {
+        sel.value = cur;
+      }
+    }
+
+    function renderThreadList() {
+      const box = document.getElementById("thread-list");
+      document.getElementById("lbl-thread-count").textContent = State.threads.length;
+      if (!State.threads.length) {
+        box.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);font-size:12px">No ideas yet. Type one on the right to start!</div>`;
+        return;
+      }
+      box.innerHTML = State.threads.map((t) => {
+        const isAct = t.id === State.activeThreadId;
+        const st = t.status || "pending";
+        const bCls = st === "replied" ? "b-replied" : (st === "done" ? "b-done" : "b-pending");
+        const bLbl = st === "replied" ? "Replied" : (st === "done" ? "Done" : "Pending");
+        return `
+          <button class="thread-item ${isAct ? "active" : ""}" data-tid="${esc(t.id)}" onclick="selectThreadFromEl(this)">
+            <div class="thread-title">${esc(t.title || "Untitled Idea")}</div>
+            <div class="thread-meta">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.target_name || "Workspace")}</span>
+              <span class="badge ${bCls}">${bLbl}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderChat() {
+      const stream = document.getElementById("chat-stream");
+      const titleEl = document.getElementById("chat-title");
+      const pathEl = document.getElementById("chat-target-path");
+      const actsEl = document.getElementById("chat-actions");
+      const sel = document.getElementById("sel-target");
+
+      const thread = State.threads.find((t) => t.id === State.activeThreadId);
+      if (!thread) {
+        titleEl.textContent = "New Idea";
+        pathEl.textContent = "Pick a PJ/Extension below and drop your idea — Antigravity will inspect real code & reply with an L1 Plan.";
+        actsEl.innerHTML = "";
+        stream.innerHTML = `
+          <div class="empty-chat">
+            <strong>Idea Chat Inbox (Read-Only L1 Planner)</strong><br>
+            Jot down feature ideas or bug notes from your iPad over Tailscale.<br>
+            Antigravity reads <code>idea_inbox.json</code>, inspects the real project files, and posts an L1 Plan right back here automatically.
+          </div>
+        `;
+        return;
+      }
+
+      titleEl.textContent = thread.title || "Idea Thread";
+      pathEl.textContent = `${thread.target_name} · ${thread.target_path}`;
+      if (sel && thread.target_path && State.targets.some((x) => x.path === thread.target_path)) {
+        sel.value = thread.target_path;
+      }
+
+      actsEl.innerHTML = `
+        ${thread.status !== "done"
+          ? `<button class="btn btn-xs" onclick="setThreadStatus('done')">Mark Done</button>`
+          : `<button class="btn btn-xs" onclick="setThreadStatus('pending')">Reopen</button>`}
+        <button class="btn btn-xs" onclick="setThreadStatus('archive')">Archive</button>
+      `;
+
+      const msgs = thread.messages || [];
+      let html = msgs.map((m) => {
+        const role = m.role === "assistant" ? "assistant" : "user";
+        const bodyHtml = role === "assistant" ? renderMarkdownLite(m.text) : esc(m.text).replace(/\n/g, "<br>");
+        return `
+          <div class="msg-row ${role}">
+            <div class="bubble">${bodyHtml}</div>
+            <div class="msg-time">${role === "assistant" ? "Daisy (Antigravity)" : "You"} · ${esc(m.at || "")}</div>
+          </div>
+        `;
+      }).join("");
+
+      if (thread.status === "pending") {
+        html += `
+          <div class="waiting-pill">
+            <span class="pulse-dot"></span>
+            <span>Queued in idea_inbox.json · Waiting for Antigravity L1 Plan (auto-refreshing)...</span>
+          </div>
+        `;
+      }
+
+      stream.innerHTML = html;
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function selectThreadFromEl(el) {
+      State.activeThreadId = el.getAttribute("data-tid");
+      renderThreadList();
+      renderChat();
+      showMobileChat();
+    }
+
+    function startNewThread() {
+      State.activeThreadId = null;
+      renderThreadList();
+      renderChat();
+      showMobileChat();
+      document.getElementById("inp-msg")?.focus();
+    }
+
+    async function loadIdeas(silent = false) {
+      try {
+        const res = await fetch("/api/ideas", { cache: "no-store" });
+        const data = await res.json();
+        if (!data.ok) return;
+
+        const changed = data.updated_at !== State.updatedAt || !State.targets.length;
+        State.targets = data.targets || [];
+        if (!silent || changed) {
+          State.updatedAt = data.updated_at || "";
+          State.threads = data.threads || [];
+          populateTargets();
+          if (State.activeThreadId && !State.threads.some((t) => t.id === State.activeThreadId)) {
+            State.activeThreadId = State.threads[0]?.id || null;
+          }
+          renderThreadList();
+          renderChat();
+        }
+        document.getElementById("lbl-sync-status").textContent =
+          State.updatedAt ? `Synced ${State.updatedAt} · Auto-refresh 5s` : "Ready · Auto-refresh 5s";
+      } catch (_) {}
+    }
+
+    async function sendIdea() {
+      if (State.sending) return;
+      const inp = document.getElementById("inp-msg");
+      const text = (inp.value || "").trim();
+      if (!text) return;
+
+      const sel = document.getElementById("sel-target");
+      const opt = sel?.options[sel.selectedIndex];
+      const target_path = sel?.value || "";
+      const target_name = opt?.getAttribute("data-name") || "General / Workspace";
+
+      State.sending = true;
+      document.getElementById("btn-send").disabled = true;
+      try {
+        const res = await fetch("/api/ideas/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            thread_id: State.activeThreadId || "",
+            target_name,
+            target_path,
+            text,
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Send failed");
+        inp.value = "";
+        State.activeThreadId = data.thread.id;
+        await loadIdeas(false);
+      } catch (err) {
+        alert("Failed to send: " + err.message);
+      } finally {
+        State.sending = false;
+        document.getElementById("btn-send").disabled = false;
+      }
+    }
+
+    async function setThreadStatus(action) {
+      if (!State.activeThreadId) return;
+      await fetch("/api/ideas/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ thread_id: State.activeThreadId, action }),
+      });
+      await loadIdeas(false);
+    }
+
+    document.getElementById("inp-msg").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendIdea();
+      }
+    });
+
+    applyTheme();
+    loadIdeas(false);
+    setInterval(() => {
+      if (!document.hidden) loadIdeas(true);
+    }, 5000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+/* =============================================================================
+ * [BASELINE] Daisy Local Web Studio — Core Stylesheet (Daylight + Dark CMS)
+ * =============================================================================
+ * หน้าที่:
+ * - กำหนดตัวแปรสีโหมด Daylight (ค่าเริ่มต้น) และ Dark Mode (body.dark-cms)
+ * - ปรับแต่ง Scrollbar แบบบาง, Toast Container และ Docked Status Footer
+ * ============================================================================= */
+
+:root {
+  --studio-bg: #f8fafc;
+  --studio-surface: #ffffff;
+  --studio-border: #e2e8f0;
+  --studio-text: #0f172a;
+  --studio-muted: #64748b;
+  --studio-accent: #4f46e5;
+  --studio-scroll-thumb: #cbd5e1;
+}
+
+body {
+  background-color: var(--studio-bg);
+  color: var(--studio-text);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+code,
+pre,
+.font-mono-studio {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* โหมดมืดมาตรฐาน (toggle ด้วยคลาส body.dark-cms) */
+body.dark-cms {
+  --studio-bg: #0f172a;
+  --studio-surface: #1e293b;
+  --studio-border: #334155;
+  --studio-text: #f1f5f9;
+  --studio-muted: #94a3b8;
+  --studio-accent: #818cf8;
+  --studio-scroll-thumb: #475569;
+}
+
+body.dark-cms .bg-white {
+  background-color: var(--studio-surface) !important;
+}
+
+body.dark-cms .bg-slate-50 {
+  background-color: var(--studio-bg) !important;
+}
+
+body.dark-cms .border-slate-200 {
+  border-color: var(--studio-border) !important;
+}
+
+body.dark-cms .text-slate-900,
+body.dark-cms .text-slate-800 {
+  color: var(--studio-text) !important;
+}
+
+body.dark-cms .text-slate-500,
+body.dark-cms .text-slate-600 {
+  color: var(--studio-muted) !important;
+}
+
+/* Scrollbar แบบบางสะอาดตา */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--studio-scroll-thumb);
+  border-radius: 9999px;
+}
+
+/* แถบแจ้งเตือนมุมขวาล่าง (ไม่บล็อกการใช้งาน) */
+#toast-container {
+  position: fixed;
+  right: 1rem;
+  bottom: 3rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.studio-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--studio-border);
+  background: var(--studio-surface);
+  color: var(--studio-text);
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+  font-size: 0.8125rem;
+}
+
+/* แถบสถานะติดขอบล่าง (Docked Status Footer) */
+.studio-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  height: 2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  background: var(--studio-surface);
+  border-top: 1px solid var(--studio-border);
+  font-size: 0.75rem;
+}

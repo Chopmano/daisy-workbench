@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Local runtime state & secrets (never commit real user configs)
+tools/lazy-summary/targets_profile.json
+tools/lazy-summary/gemini_config.json
+tools/lazy-summary/hygiene_audit.json
+tools/lazy-summary/dom_registry.json
+tools/lazy-summary/dom_snapshots/
+tools/lazy-summary/Old/
+machine_config.json
+.env
+*.tmp
+*.bak
+backup/
+logs/
+Log/
+
+# OS
+.DS_Store
+Thumbs.db

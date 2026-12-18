@@ -1,0 +1,2119 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lazy Summary Studio — Local GitHub</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%234f46e5%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2243%22%20text-anchor%3D%22middle%22%20font-family%3D%22system-ui%2CSegoe%20UI%2CArial%2Csans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22800%22%20fill%3D%22%23ffffff%22%3ELZ%3C%2Ftext%3E%3C%2Fsvg%3E" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      .font-mono {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      }
+
+      /* โหมดมืด (Dark Studio Theme) */
+      body.dark-cms {
+        background-color: #0f172a;
+        color: #f1f5f9;
+      }
+      body.dark-cms .surface-card {
+        background-color: #1e293b;
+        border-color: #334155;
+        color: #f1f5f9;
+      }
+      body.dark-cms .surface-subtle {
+        background-color: #0f172a;
+        border-color: #334155;
+        color: #cbd5e1;
+      }
+      body.dark-cms .surface-input {
+        background-color: #0f172a;
+        border-color: #475569;
+        color: #f8fafc;
+      }
+      body.dark-cms .text-muted {
+        color: #94a3b8;
+      }
+      body.dark-cms .hover-row:hover {
+        background-color: #273549;
+      }
+
+      /* ไฮไลต์บรรทัด Diff */
+      .diff-add {
+        background-color: rgba(16, 185, 129, 0.14);
+        color: #047857;
+      }
+      .diff-del {
+        background-color: rgba(244, 63, 94, 0.14);
+        color: #be123c;
+      }
+      .diff-hunk {
+        background-color: rgba(99, 102, 241, 0.12);
+        color: #4338ca;
+      }
+      body.dark-cms .diff-add {
+        color: #6ee7b7;
+      }
+      body.dark-cms .diff-del {
+        color: #fda4af;
+      }
+      body.dark-cms .diff-hunk {
+        color: #a5b4fc;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-50 text-slate-900 min-h-screen transition-colors duration-150"
+  >
+    <!-- ==========================================
+       1. TOP HEADER & STATUS BAR
+       ========================================== -->
+    <header
+      class="surface-card bg-white border-b border-slate-200 sticky top-0 z-30"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4"
+      >
+        <!-- โลโก้ + สถานะพอร์ต 8800 -->
+        <div class="flex items-center gap-3">
+          <div
+            class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs"
+            id="brand-logo"
+          ></div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-semibold text-sm sm:text-base tracking-tight">
+                Lazy Summary Studio
+              </h1>
+              <span
+                class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 font-medium"
+              >
+                Port 8800 Online
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- แถบสถานะงาน AI เบื้องหลัง -->
+        <div
+          id="ai-job-pill"
+          class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full surface-subtle bg-slate-100 border border-slate-200 text-xs font-mono"
+        >
+          <span
+            id="ai-job-dot"
+            class="w-2 h-2 rounded-full bg-slate-400"
+          ></span>
+          <span id="ai-job-text" class="text-muted">AI Idle</span>
+        </div>
+
+        <!-- ปุ่มควบคุมด้านขวา -->
+        <div class="flex items-center gap-2">
+          <!-- [PATCH] ปุ่มเปิดหน้า DOM Target Atlas รวมแผนที่ Selector ทุก PJ & Extension -->
+          <a
+            href="/dom-map"
+            title="Open DOM Target Atlas"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl surface-card bg-white border border-slate-200 hover:border-teal-400 text-xs font-medium transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>DOM Atlas</span>
+          </a>
+
+          <!-- [PATCH] ปุ่มเปิดหน้า Idea Chat Inbox สำหรับจดไอเดียจาก iPad/Tailscale -->
+          <a
+            href="/inbox"
+            title="Open Idea Chat Inbox"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl surface-card bg-white border border-slate-200 hover:border-sky-400 text-xs font-medium transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Idea Chat</span>
+          </a>
+
+          <!-- [PATCH] ปุ่มเปิดหน้า Workspace Ecosystem Radar -->
+          <a
+            href="/ecosystem"
+            title="Open Workspace Ecosystem Radar"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl surface-card bg-white border border-slate-200 hover:border-indigo-400 text-xs font-medium transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>
+            <span>Ecosystem</span>
+          </a>
+
+          <!-- [PATCH] ปุ่มเปิดหน้า 2D Office Stage -->
+          <a
+            href="/stage"
+            title="Open 2D Office Stage"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl surface-card bg-white border border-slate-200 hover:border-indigo-400 text-xs font-medium transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+            <span>2D Stage</span>
+          </a>
+
+          <button
+            onclick="openAddRepoModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition cursor-pointer"
+          >
+            <span id="icon-plus-btn"></span>
+            <span>Add Repository</span>
+          </button>
+
+          <button
+            onclick="openGeminiModal()"
+            id="btn-gemini-settings"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl surface-card bg-white border border-slate-200 hover:border-indigo-400 text-xs font-medium transition cursor-pointer"
+          >
+            <span id="icon-key-btn"></span>
+            <span id="lbl-gemini-model" class="font-mono">Gemini</span>
+          </button>
+
+          <button
+            onclick="toggleTheme()"
+            id="btn-theme-toggle"
+            title="Toggle Light / Dark Theme"
+            class="p-2 rounded-xl surface-card bg-white border border-slate-200 hover:border-indigo-400 transition cursor-pointer"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- [PATCH] แถบเตือน Monthly Hygiene Audit (แสดงเฉพาะเมื่อครบ 30 วันหรือยังไม่เคยรัน) -->
+    <div
+      id="monthly-audit-banner"
+      class="hidden border-b border-amber-300/70 bg-amber-50/90 dark:bg-amber-950/40 dark:border-amber-700/60"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+      >
+        <div class="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-medium">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+          <span id="monthly-audit-text">Monthly Workspace Hygiene Audit is due.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-quick-audit"
+            onclick="runQuickMonthlyAudit()"
+            class="px-2.5 py-0.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-medium cursor-pointer transition"
+          >
+            Run Audit Now
+          </button>
+          <a
+            href="/ecosystem?tab=audit"
+            class="px-2.5 py-0.5 rounded-lg border border-amber-400/70 text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 font-medium transition"
+          >
+            Open Audit Station
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+       2. MAIN CONTAINER (OVERVIEW + WORKSPACE)
+       ========================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- กราฟประวัติเวอร์ชันรวม (GitHub Contribution Matrix) -->
+      <section
+        class="surface-card bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span id="icon-activity" class="text-indigo-600"></span>
+            <h2 class="text-sm font-semibold">
+              Release & Snapshot Activity Matrix
+            </h2>
+            <span
+              id="lbl-total-releases"
+              class="font-mono text-xs text-muted px-2 py-0.5 rounded-md surface-subtle bg-slate-100"
+              >0 releases</span
+            >
+          </div>
+          <div
+            class="flex items-center gap-1.5 text-[11px] text-muted font-mono"
+          >
+            <span>Less</span>
+            <span
+              class="w-3 h-3 rounded-xs bg-slate-200 dark:bg-slate-700 inline-block"
+            ></span>
+            <span class="w-3 h-3 rounded-xs bg-emerald-200 inline-block"></span>
+            <span class="w-3 h-3 rounded-xs bg-emerald-400 inline-block"></span>
+            <span class="w-3 h-3 rounded-xs bg-emerald-600 inline-block"></span>
+            <span>More</span>
+          </div>
+        </div>
+        <div id="activity-matrix" class="overflow-x-auto pb-1"></div>
+      </section>
+
+      <!-- แถบค้นหา & ตัวกรอง (Compact Toolbar Standard) -->
+      <section class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+          <div class="relative flex-1 max-w-md">
+            <span
+              id="icon-search"
+              class="absolute left-3 top-2.5 text-slate-400"
+            ></span>
+            <input
+              id="inp-search"
+              oninput="renderAll()"
+              type="text"
+              placeholder="Filter repositories by name or path..."
+              class="surface-input w-full pl-9 pr-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          <select
+            id="sel-type"
+            onchange="renderAll()"
+            class="surface-input px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+          >
+            <option value="all">All Types</option>
+            <option value="chrome_extension">Chrome Extension</option>
+            <option value="general">General Project</option>
+          </select>
+        </div>
+
+        <div
+          class="flex items-center gap-1 p-1 rounded-xl surface-card bg-white border border-slate-200"
+        >
+          <button
+            onclick="setViewMode('grid')"
+            id="btn-view-grid"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition"
+          ></button>
+          <button
+            onclick="setViewMode('table')"
+            id="btn-view-table"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition"
+          ></button>
+        </div>
+      </section>
+
+      <!-- พื้นที่แสดงรายการ Repositories (Grid หรือ Table) -->
+      <section id="repo-list-container"></section>
+    </main>
+
+    <!-- ==========================================
+       3. REPOSITORY WORKSPACE DRAWER / MODAL
+       ========================================== -->
+    <div
+      id="workspace-modal"
+      class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden items-center justify-center p-3 sm:p-6"
+    >
+      <div
+        class="surface-card bg-white border border-slate-200 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-xl overflow-hidden"
+      >
+        <!-- ส่วนหัว Modal โปรเจกต์ -->
+        <div
+          class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-4"
+        >
+          <div class="min-w-0 flex items-center gap-3">
+            <img
+              id="ws-icon-img"
+              src=""
+              alt=""
+              class="hidden w-9 h-9 rounded-xl object-contain border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 shrink-0"
+              onerror="this.classList.add('hidden')"
+            />
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span
+                  id="ws-type-badge"
+                  class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 font-semibold"
+                  >EXT</span
+                >
+                <h2 id="ws-title" class="text-base sm:text-lg font-bold truncate">
+                  Repository Name
+                </h2>
+                <span
+                  id="ws-version-pill"
+                  class="font-mono text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 font-semibold"
+                  >v1.0.0</span
+                >
+              </div>
+              <p
+                id="ws-path"
+                class="font-mono text-xs text-muted truncate mt-0.5"
+              >
+                <WORKSPACE_ROOT>/...
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              onclick="exportCurrentRepoZip()"
+              id="ws-btn-export-zip"
+              title="Export Release .zip into releases/ folder"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition cursor-pointer"
+            ></button>
+            <button
+              onclick="removeCurrentRepo()"
+              title="Remove from Studio List"
+              class="p-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-500/10 transition cursor-pointer"
+              id="ws-btn-delete"
+            ></button>
+            <button
+              onclick="closeWorkspace()"
+              class="p-2 rounded-xl surface-subtle bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+              id="ws-btn-close"
+            ></button>
+          </div>
+        </div>
+
+        <!-- แถบแท็บย่อยภายใน Workspace -->
+        <div
+          class="px-5 pt-2 border-b border-slate-200 dark:border-slate-700 flex items-center gap-4 text-xs font-semibold overflow-x-auto"
+        >
+          <button
+            onclick="switchWsTab('commit')"
+            id="tab-ws-commit"
+            class="pb-2.5 border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-1.5 cursor-pointer shrink-0"
+          ></button>
+          <button
+            onclick="switchWsTab('diff')"
+            id="tab-ws-diff"
+            class="pb-2.5 border-b-2 border-transparent text-muted hover:text-indigo-500 flex items-center gap-1.5 cursor-pointer shrink-0"
+          ></button>
+          <button
+            onclick="switchWsTab('changelog')"
+            id="tab-ws-changelog"
+            class="pb-2.5 border-b-2 border-transparent text-muted hover:text-indigo-500 flex items-center gap-1.5 cursor-pointer shrink-0"
+          ></button>
+          <button
+            onclick="switchWsTab('store')"
+            id="tab-ws-store"
+            class="pb-2.5 border-b-2 border-transparent text-muted hover:text-indigo-500 flex items-center gap-1.5 cursor-pointer shrink-0"
+          ></button>
+        </div>
+
+        <!-- เนื้อหาแต่ละแท็บ -->
+        <div class="p-5 overflow-y-auto flex-1 space-y-5">
+          <!-- TAB 1: COMMIT & BACKUP -->
+          <div id="pane-ws-commit" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- กล่องเลือก Baseline -->
+              <div
+                class="surface-subtle bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2"
+              >
+                <label class="block text-xs font-semibold"
+                  >Baseline Snapshot for Diff</label
+                >
+                <select
+                  id="ws-baseline-select"
+                  onchange="previewWorkspaceDiff()"
+                  class="surface-input w-full px-3 py-2 rounded-xl bg-white border border-slate-200 font-mono text-xs"
+                ></select>
+                <p
+                  id="ws-diff-stats-line"
+                  class="font-mono text-xs text-muted pt-1"
+                >
+                  Calculating diff...
+                </p>
+              </div>
+
+              <!-- กล่องจัดการ Version -->
+              <div
+                class="surface-subtle bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2"
+              >
+                <div class="flex items-center justify-between">
+                  <label class="block text-xs font-semibold"
+                    >Target Version</label
+                  >
+                  <span
+                    id="ws-lock-note"
+                    class="font-mono text-[11px] text-amber-600"
+                  ></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input
+                    id="ws-version-input"
+                    type="text"
+                    class="surface-input flex-1 px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-mono text-sm"
+                  />
+                  <button
+                    onclick="bumpWsVersion('major')"
+                    id="btn-bump-major"
+                    class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-700 font-mono text-xs font-semibold hover:bg-amber-500/25 cursor-pointer"
+                  >
+                    +Major
+                  </button>
+                  <button
+                    onclick="bumpWsVersion('minor')"
+                    id="btn-bump-minor"
+                    class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-700 font-mono text-xs font-semibold hover:bg-sky-500/25 cursor-pointer"
+                  >
+                    +Minor
+                  </button>
+                  <button
+                    onclick="bumpWsVersion('patch')"
+                    id="btn-bump-patch"
+                    class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-700 font-mono text-xs font-semibold hover:bg-emerald-500/25 cursor-pointer"
+                  >
+                    +Patch
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ช่องกรอก Note & Sync README -->
+            <div
+              class="surface-subtle bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3"
+            >
+              <label class="block text-xs font-semibold"
+                >Commit / Release Note ("What changed?")</label
+              >
+              <input
+                id="ws-note-input"
+                type="text"
+                placeholder="Describe what you added, changed, or fixed..."
+                class="surface-input w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+              />
+
+              <div
+                class="flex flex-wrap items-center justify-between gap-3 pt-1"
+              >
+                <label
+                  class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer"
+                >
+                  <input
+                    id="ws-sync-readme"
+                    type="checkbox"
+                    checked
+                    class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                  <span
+                    >Sync <code class="font-mono">README.md</code> structure
+                    tree & version header</span
+                  >
+                </label>
+
+                <div class="flex items-center gap-2">
+                  <button
+                    onclick="backfillWsPending()"
+                    id="ws-btn-backfill"
+                    class="px-3 py-2 rounded-xl border border-indigo-200 text-indigo-600 hover:bg-indigo-500/10 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span id="icon-sparkle-ws"></span>
+                    <span id="lbl-backfill-ws">Summarize Pending (0)</span>
+                  </button>
+                  <button
+                    onclick="executeWorkspaceRun()"
+                    id="ws-btn-run"
+                    class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer"
+                  >
+                    <span id="icon-rocket-ws"></span>
+                    <span>Commit Backup & Generate Summary</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ประวัติ Version History ของโปรเจกต์นี้ -->
+            <div>
+              <h3
+                class="text-xs font-semibold text-muted uppercase tracking-wider mb-2"
+              >
+                Recorded Version Timeline
+              </h3>
+              <div id="ws-history-pills" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: LIVE CODE DIFF INSPECTOR -->
+          <div id="pane-ws-diff" class="hidden space-y-4">
+            <div id="ws-diff-files-list" class="space-y-4"></div>
+          </div>
+
+          <!-- TAB 3: CHANGELOG.MD VIEWER -->
+          <div id="pane-ws-changelog" class="hidden space-y-3">
+            <pre
+              id="ws-changelog-content"
+              class="surface-subtle bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-xs whitespace-pre-wrap leading-relaxed"
+            ></pre>
+          </div>
+
+          <!-- TAB 4: CHROME WEB STORE LISTING & COMPLIANCE PACK -->
+          <div id="pane-ws-store" class="hidden space-y-4">
+            <div
+              class="surface-subtle bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3"
+            >
+              <div>
+                <h3 class="text-xs font-bold">
+                  Chrome Web Store Readiness & Copy-Paste Pack
+                </h3>
+                <p class="text-[11px] text-muted mt-0.5">
+                  Auto-checks manifest.json against Store rules and generates ready-to-paste fields with Gemini AI.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select
+                  id="ws-store-lang"
+                  class="surface-input px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs"
+                >
+                  <option value="en">English (Store Review)</option>
+                  <option value="bilingual">Bilingual (EN + TH)</option>
+                  <option value="th">Thai (EN Privacy Review)</option>
+                </select>
+                <button
+                  onclick="generateStoreListing()"
+                  id="ws-btn-gen-store"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer"
+                >
+                  <span id="icon-sparkle-store"></span>
+                  <span>Generate Store Pack (AI)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pre-flight Checklist -->
+            <div class="space-y-2">
+              <h4 class="text-xs font-semibold text-muted uppercase tracking-wider">
+                Pre-Flight Policy Check
+              </h4>
+              <div id="ws-store-checks" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <!-- Generated Store Listing Copy-Paste Fields -->
+            <div id="ws-store-listing-box" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+       4. ADD REPOSITORY MODAL
+       ========================================== -->
+    <div
+      id="add-repo-modal"
+      class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4"
+    >
+      <div
+        class="surface-card bg-white border border-slate-200 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-xl"
+      >
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold">Register Project Directory</h3>
+          <button
+            onclick="closeAddRepoModal()"
+            class="p-1.5 rounded-lg surface-subtle cursor-pointer"
+            id="btn-close-add"
+          ></button>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold">Local Folder Path</label>
+          <input
+            id="inp-new-repo-path"
+            type="text"
+            placeholder="<WORKSPACE_ROOT>/My_Project"
+            class="surface-input w-full px-3 py-2 rounded-xl bg-white border border-slate-200 font-mono text-xs"
+          />
+          <p class="text-[11px] text-muted">
+            Auto-detects Chrome Extension manifest.json or project.json.
+          </p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button
+            onclick="closeAddRepoModal()"
+            class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            onclick="submitAddRepo()"
+            class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
+          >
+            Add to Studio
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+       5. GEMINI API CONFIGURATION MODAL
+       ========================================== -->
+    <div
+      id="gemini-modal"
+      class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4"
+    >
+      <div
+        class="surface-card bg-white border border-slate-200 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-xl"
+      >
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold">Gemini AI Summarizer Config</h3>
+          <button
+            onclick="closeGeminiModal()"
+            class="p-1.5 rounded-lg surface-subtle cursor-pointer"
+            id="btn-close-gem"
+          ></button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1"
+              >API Key (Saved in gemini_config.json)</label
+            >
+            <input
+              id="inp-gem-key"
+              type="password"
+              placeholder="Leave blank to keep existing key"
+              class="surface-input w-full px-3 py-2 rounded-xl bg-white border border-slate-200 font-mono text-xs"
+            />
+            <p
+              id="lbl-gem-masked"
+              class="font-mono text-[11px] text-emerald-600 mt-1"
+            ></p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Model Name</label>
+            <input
+              id="inp-gem-model"
+              type="text"
+              list="gem-models-list"
+              class="surface-input w-full px-3 py-2 rounded-xl bg-white border border-slate-200 font-mono text-xs"
+            />
+            <datalist id="gem-models-list">
+              <option value="gemini-3.8-flash"></option>
+              <option value="gemini-3.5-flash-lite"></option>
+            </datalist>
+          </div>
+          <label
+            class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer"
+          >
+            <input
+              id="chk-gem-auto"
+              type="checkbox"
+              class="rounded border-slate-300 text-indigo-600"
+            />
+            <span>Auto-summarize changelog in background after backup</span>
+          </label>
+          <p id="lbl-gem-test-status" class="font-mono text-xs text-muted"></p>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button
+            onclick="testGeminiConnection()"
+            class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-700 text-xs font-semibold hover:bg-amber-500/25 cursor-pointer"
+          >
+            Test Connection
+          </button>
+          <div class="flex gap-2">
+            <button
+              onclick="closeGeminiModal()"
+              class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium cursor-pointer"
+            >
+              Close
+            </button>
+            <button
+              onclick="saveGeminiConfig()"
+              class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast แจ้งเตือนมุมขวาล่าง -->
+    <div
+      id="toast-box"
+      class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg border border-slate-700"
+    ></div>
+
+    <!-- ==========================================
+       6. FRONTEND STATE, ICONS & API LOGIC
+       ========================================== -->
+    <script>
+      // ชุดไอคอน Line SVG มาตรฐาน (ห้ามใช้ Emoji ใน UI Controls)
+      const Icons = {
+        gitBranch: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>`,
+        plus: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`,
+        key: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"></circle><path d="m21 2-9.6 9.6"></path><path d="m15.5 7.5 3 3L22 7l-3-3"></path></svg>`,
+        sun: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>`,
+        moon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>`,
+        activity: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`,
+        search: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`,
+        grid: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`,
+        list: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>`,
+        close: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`,
+        trash: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`,
+        copy: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`,
+        check: `<svg class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
+        power: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.77.04"></path></svg>`,
+        sortBoth: `<svg class="w-3.5 h-3.5 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg>`,
+        sortAsc: `<svg class="w-3.5 h-3.5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 14 5-5 5 5"></path></svg>`,
+        sortDesc: `<svg class="w-3.5 h-3.5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"></path></svg>`,
+        rocket: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path></svg>`,
+        sparkle: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"></path></svg>`,
+        fileDiff: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M9 13h6M12 10v6M9 19h6"></path></svg>`,
+        book: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>`,
+        play: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>`,
+        archive: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"></path><path d="M1 3h22v5H1z"></path><path d="M10 12h4"></path></svg>`,
+        store: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"></path><path d="M2 7h20"></path></svg>`,
+        refreshCw: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>`,
+        folderOpen: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"></path></svg>`,
+        externalLink: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>`,
+      };
+
+      const AppState = {
+        profiles: [],
+        lastActivePath: "",
+        gemini: {},
+        viewMode: localStorage.getItem("lazy_view_mode") || "table",
+        sortKey: localStorage.getItem("lazy_sort_key") || "type_asc",
+        activeRepo: null,
+        activeInspect: null,
+        activeDiff: null,
+        lastAiRunning: false,
+      };
+
+      function showToast(msg) {
+        const box = document.getElementById("toast-box");
+        box.textContent = msg;
+        box.classList.remove("hidden");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(
+          () => box.classList.add("hidden"),
+          3200,
+        );
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatLocalDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      async function apiFetch(url, options = {}) {
+        try {
+          const res = await fetch(url, options);
+          let data = null;
+          try {
+            data = await res.json();
+          } catch (_) {
+            data = null;
+          }
+          if (!res.ok) {
+            return {
+              ok: false,
+              error: (data && data.error) || `HTTP ${res.status} ${res.statusText}`,
+            };
+          }
+          return data || { ok: false, error: "Empty response from server" };
+        } catch (err) {
+          return {
+            ok: false,
+            error: `Network error: ${err && err.message ? err.message : err}`,
+          };
+        }
+      }
+
+      // [PATCH] แปลงเครื่องหมาย \ จาก Windows Explorer เป็น /
+      function normPath(str) {
+        return String(str ?? "").replace(/\\/g, "/");
+      }
+
+      // สลับโหมดสว่าง / มืด (รองรับค่าเดิมจาก daisy_cms_theme อัตโนมัติ)
+      function applyTheme() {
+        const saved =
+          localStorage.getItem("lazy_studio_theme") ||
+          localStorage.getItem("daisy_cms_theme");
+        const isDark = saved === "dark";
+        document.body.classList.toggle("dark-cms", isDark);
+        document.getElementById("btn-theme-toggle").innerHTML = isDark
+          ? Icons.sun
+          : Icons.moon;
+      }
+
+      function toggleTheme() {
+        const isDark = document.body.classList.contains("dark-cms");
+        const next = isDark ? "light" : "dark";
+        localStorage.setItem("lazy_studio_theme", next);
+        localStorage.removeItem("daisy_cms_theme");
+        applyTheme();
+      }
+
+      function setViewMode(mode) {
+        AppState.viewMode = mode;
+        localStorage.setItem("lazy_view_mode", mode);
+        renderAll();
+      }
+
+      // สลับทิศทางการเรียงลำดับเมื่อกดหัวคอลัมน์ใน Table View
+      function toggleSort(col) {
+        const defaultDir =
+          col === "backups" || col === "last_used" || col === "status"
+            ? "desc"
+            : "asc";
+        const cur = AppState.sortKey;
+        let next = `${col}_${defaultDir}`;
+        if (cur === `${col}_asc`) next = `${col}_desc`;
+        else if (cur === `${col}_desc`) next = `${col}_asc`;
+        AppState.sortKey = next;
+        localStorage.setItem("lazy_sort_key", next);
+        renderAll();
+      }
+
+      function getSortIcon(col) {
+        if (AppState.sortKey === `${col}_asc`) return Icons.sortAsc;
+        if (AppState.sortKey === `${col}_desc`) return Icons.sortDesc;
+        return Icons.sortBoth;
+      }
+
+      // [PATCH] ถามยืนยันก่อนสั่ง Stop หรือ Restart เซิร์ฟเวอร์เพื่อป้องกันมือลั่นขณะโปรเจกต์ทำงานอยู่
+      function confirmRepoServiceAction(repoPath, verb) {
+        const target = normPath(repoPath);
+        const found = AppState.profiles.find((p) => normPath(p.path) === target);
+        const label = (found && found.name) || target;
+        return confirm(`${verb} server for "${label}"?`);
+      }
+
+      // สั่งเปิด/ปิดเซิร์ฟเวอร์ (.bat) ของโปรเจกต์ในคลิกเดียว
+      async function toggleRepoService(repoPath, isCurrentlyOnline) {
+        if (isCurrentlyOnline && !confirmRepoServiceAction(repoPath, "Stop")) {
+          return;
+        }
+        showToast(
+          isCurrentlyOnline
+            ? "Stopping local server..."
+            : "Starting local server (.bat)...",
+        );
+        const data = await apiFetch("/api/service/toggle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            path: repoPath,
+            action: isCurrentlyOnline ? "off" : "on",
+          }),
+        });
+        if (!data.ok) {
+          alert("Service Error: " + data.error);
+          return;
+        }
+        showToast(
+          data.message || (data.online ? "Server started" : "Server stopped"),
+        );
+        setTimeout(loadAppState, 700);
+      }
+
+      // สั่งรีสตาร์ทเซิร์ฟเวอร์ (.bat) ของโปรเจกต์ในคลิกเดียว
+      async function restartRepoService(repoPath) {
+        if (!confirmRepoServiceAction(repoPath, "Restart")) {
+          return;
+        }
+        showToast("Restarting local server...");
+        const data = await apiFetch("/api/service/toggle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            path: repoPath,
+            action: "restart",
+          }),
+        });
+        if (!data.ok) {
+          alert("Restart Error: " + data.error);
+          return;
+        }
+        showToast(data.message || "Server restarted");
+        setTimeout(loadAppState, 900);
+      }
+
+      // [PATCH] เปิดโฟลเดอร์โปรเจกต์ใน Windows Explorer
+      async function openRepoFolder(repoPath) {
+        const data = await apiFetch("/api/project/open-folder", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: repoPath }),
+        });
+        if (!data.ok) {
+          alert("Cannot open folder: " + data.error);
+          return;
+        }
+        showToast("Opened folder in Explorer");
+      }
+
+      // [PATCH] เปิดหน้า Index ของโปรเจกต์ที่กำลัง Online อยู่ในแท็บใหม่
+      function openRepoService(port) {
+        if (!port) return;
+        window.open(`http://localhost:${port}/`, "_blank", "noopener");
+      }
+
+      // ลบโปรไฟล์ออกจากรายการ Studio จากปุ่ม Action ในตาราง (ไม่ลบไฟล์จริงบนดิสก์)
+      async function removeRepoFromTable(repoPath, repoName) {
+        if (
+          !confirm(
+            `Remove "${repoName}" from Studio list?\n(Files on disk will NOT be deleted)`,
+          )
+        )
+          return;
+        const data = await apiFetch("/api/profile/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: repoPath }),
+        });
+        if (!data.ok) {
+          alert("Delete failed: " + data.error);
+          return;
+        }
+        showToast(`Removed "${repoName}" from Studio.`);
+        await loadAppState();
+      }
+
+      // โหลดข้อมูลทั้งหมดจาก server.py
+      async function loadAppState() {
+        const data = await apiFetch("/api/state");
+        if (!data.ok) return;
+        AppState.profiles = data.profiles || [];
+        AppState.lastActivePath = data.last_active_path || "";
+        AppState.gemini = data.gemini || {};
+
+        document.getElementById("lbl-gemini-model").textContent = AppState
+          .gemini.has_key
+          ? AppState.gemini.model
+          : "Set API Key";
+
+        if (data.ai_job) {
+          AppState.lastAiRunning = Boolean(data.ai_job.running);
+        }
+        updateAiStatusBar(data.ai_job);
+        renderActivityMatrix();
+        renderAll();
+      }
+
+      // Poll แบบเบาเฉพาะสถานะ AI เพื่อลดภาระดิสก์และไม่ re-render ทั้งหน้า
+      async function pollAiStatus() {
+        if (document.hidden) return;
+        const data = await apiFetch("/api/ai-status");
+        if (!data.ok || !data.ai_job) return;
+        const isRunning = Boolean(data.ai_job.running);
+        const justFinished = AppState.lastAiRunning && !isRunning;
+        AppState.lastAiRunning = isRunning;
+        updateAiStatusBar(data.ai_job);
+        if (justFinished) {
+          await loadAppState();
+        }
+      }
+
+      function updateAiStatusBar(job) {
+        const pill = document.getElementById("ai-job-pill");
+        const dot = document.getElementById("ai-job-dot");
+        const txt = document.getElementById("ai-job-text");
+        if (!job) return;
+        pill.classList.remove("hidden");
+        txt.textContent = job.message || "AI Idle";
+        if (job.running) {
+          dot.className = "w-2 h-2 rounded-full bg-indigo-500 animate-ping";
+        } else if ((job.message || "").includes("failed")) {
+          dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        } else if ((job.message || "").includes("updated")) {
+          dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        } else {
+          dot.className = "w-2 h-2 rounded-full bg-slate-400";
+        }
+      }
+
+      // วาดกราฟ GitHub Contribution Matrix จาก history ของทุกโปรเจกต์
+      function renderActivityMatrix() {
+        const countsByDate = {};
+        let totalReleases = 0;
+
+        AppState.profiles.forEach((p) => {
+          (p.history || []).forEach((h) => {
+            if (h.date) {
+              countsByDate[h.date] = (countsByDate[h.date] || 0) + 1;
+              totalReleases++;
+            }
+          });
+        });
+
+        document.getElementById("lbl-total-releases").textContent =
+          `${totalReleases} recorded releases`;
+
+        const today = new Date();
+        const totalDays = 140;
+        const cells = [];
+        for (let i = totalDays - 1; i >= 0; i--) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const iso = formatLocalDate(d);
+          const c = countsByDate[iso] || 0;
+          let colorCls = "bg-slate-200 dark:bg-slate-700";
+          if (c === 1) colorCls = "bg-emerald-300";
+          else if (c === 2) colorCls = "bg-emerald-500";
+          else if (c >= 3) colorCls = "bg-emerald-600";
+          cells.push(
+            `<div title="${iso}: ${c} release(s)" class="w-3 h-3 rounded-xs ${colorCls} transition hover:scale-125"></div>`,
+          );
+        }
+
+        document.getElementById("activity-matrix").innerHTML = `
+        <div class="grid grid-flow-col grid-rows-7 gap-1 w-max">
+          ${cells.join("")}
+        </div>
+      `;
+      }
+
+      function renderAll() {
+        const gBtn = document.getElementById("btn-view-grid");
+        const tBtn = document.getElementById("btn-view-table");
+        gBtn.innerHTML = `${Icons.grid}<span>Grid</span>`;
+        tBtn.innerHTML = `${Icons.list}<span>Table</span>`;
+        gBtn.className = `px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition ${AppState.viewMode === "grid" ? "bg-indigo-600 text-white" : "text-muted"}`;
+        tBtn.className = `px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition ${AppState.viewMode === "table" ? "bg-indigo-600 text-white" : "text-muted"}`;
+
+        const selType = document.getElementById("sel-type");
+        const curTypeVal = selType.value || "all";
+        const totalCount = AppState.profiles.length;
+        const extCount = AppState.profiles.filter(
+          (p) => p.type === "chrome_extension",
+        ).length;
+        // [PATCH] นับและกรองโปรเจกต์ที่ไม่ใช่ chrome_extension ทั้งหมดให้อยู่ใต้ General Project ให้ตรงกับป้าย GEN
+        const genCount = AppState.profiles.filter(
+          (p) => p.type !== "chrome_extension",
+        ).length;
+        selType.innerHTML = `
+        <option value="all">All Types (${totalCount})</option>
+        <option value="chrome_extension">Chrome Extension (${extCount})</option>
+        <option value="general">General Project (${genCount})</option>
+      `;
+        selType.value = curTypeVal;
+
+        const kw = document
+          .getElementById("inp-search")
+          .value.trim()
+          .toLowerCase();
+        const typeFilter = selType.value;
+
+        const filtered = AppState.profiles.filter((p) => {
+          if (typeFilter === "chrome_extension" && p.type !== "chrome_extension")
+            return false;
+          if (typeFilter === "general" && p.type === "chrome_extension")
+            return false;
+          if (
+            kw &&
+            !p.name.toLowerCase().includes(kw) &&
+            !p.path.toLowerCase().includes(kw)
+          )
+            return false;
+          return true;
+        });
+
+        const sorted = filtered.slice().sort((a, b) => {
+          switch (AppState.sortKey) {
+            case "type_desc":
+              return (
+                (b.type || "").localeCompare(a.type || "") ||
+                (a.name || "").localeCompare(b.name || "")
+              );
+            case "name_asc":
+              return (a.name || "").localeCompare(b.name || "");
+            case "name_desc":
+              return (b.name || "").localeCompare(a.name || "");
+            case "status_desc":
+              return (
+                Number(Boolean(b.service_online)) -
+                  Number(Boolean(a.service_online)) ||
+                Number(Boolean(b.has_bat)) - Number(Boolean(a.has_bat))
+              );
+            case "status_asc":
+              return (
+                Number(Boolean(a.service_online)) -
+                Number(Boolean(b.service_online))
+              );
+            case "backups_desc":
+              return (b.backup_count || 0) - (a.backup_count || 0);
+            case "backups_asc":
+              return (a.backup_count || 0) - (b.backup_count || 0);
+            case "last_used_desc":
+              return (b.last_used || "").localeCompare(a.last_used || "");
+            case "last_used_asc":
+              return (a.last_used || "").localeCompare(b.last_used || "");
+            case "type_asc":
+            default:
+              return (
+                (a.type || "").localeCompare(b.type || "") ||
+                (a.name || "").localeCompare(b.name || "")
+              );
+          }
+        });
+
+        const container = document.getElementById("repo-list-container");
+        if (sorted.length === 0) {
+          container.innerHTML = `<div class="surface-card bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-muted">No repositories match your filter.</div>`;
+          return;
+        }
+
+        if (AppState.viewMode === "grid") {
+          container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${sorted.map((p) => renderRepoCard(p)).join("")}
+          </div>
+        `;
+        } else {
+          container.innerHTML = renderRepoTable(sorted);
+        }
+      }
+
+      function renderRepoIcon(p, sizeCls = "w-7 h-7") {
+        if (!p || !p.has_icon) return "";
+        const iconUrl = `/api/project/icon?path=${encodeURIComponent(normPath(p.path))}`;
+        return `<img src="${iconUrl}" alt="" loading="lazy" onerror="this.style.display='none'" class="${sizeCls} rounded-lg object-contain border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 shrink-0" />`;
+      }
+
+      function renderRepoCard(p) {
+        const safePath = escapeHtml(normPath(p.path));
+        const isExt = String(p.type || "").startsWith("chrome_extension");
+        const badgeCls = isExt
+          ? "bg-indigo-500/10 text-indigo-600"
+          : "bg-amber-500/10 text-amber-600";
+        const badgeTxt = isExt ? "EXT" : "GEN";
+        const missingCls = p.exists ? "" : "opacity-60 border-rose-300";
+        const pendingBadge =
+          p.pending_ai_count > 0
+            ? `<span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700">${p.pending_ai_count} AI pending</span>`
+            : "";
+
+        return `
+        <div data-action="open-workspace" data-path="${safePath}" class="surface-card bg-white rounded-2xl border border-slate-200 hover:border-indigo-400 p-4 flex flex-col justify-between gap-4 shadow-2xs transition cursor-pointer ${missingCls}">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                ${renderRepoIcon(p, "w-7 h-7")}
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded-md font-semibold shrink-0 ${badgeCls}">${badgeTxt}</span>
+                <h3 class="font-semibold text-sm truncate">${escapeHtml(p.name)}</h3>
+              </div>
+              <span class="font-mono text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 font-semibold shrink-0">
+                v${escapeHtml(p.current_version || "1.0.0")}
+              </span>
+            </div>
+            <p class="font-mono text-[11px] text-muted truncate">${safePath}</p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-[11px] font-mono text-muted">
+              <span>${p.backup_count || 0} backups</span>
+              ${pendingBadge}
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${
+                isExt
+                  ? `<button data-action="export-zip" data-path="${safePath}" title="1-Click Export Release .zip"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-medium transition cursor-pointer">
+                ${Icons.archive}
+                <span>.zip</span>
+              </button>`
+                  : ""
+              }
+              <button data-action="quick-run" data-path="${safePath}" title="1-Click Quick Backup & Summary"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition cursor-pointer">
+                ${Icons.play}
+                <span>Quick Run</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      }
+
+      // Table View มาตรฐาน: รองรับ Path ที่มี \ จาก Explorer อัตโนมัติ
+      function renderRepoTable(items) {
+        return `
+        <div class="surface-card bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-2xs">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-700 text-muted font-semibold select-none">
+                <th onclick="toggleSort('type')" class="py-3 px-4 cursor-pointer hover:text-indigo-600 transition">
+                  <div class="inline-flex items-center gap-1">
+                    <span>Type</span>
+                    ${getSortIcon("type")}
+                  </div>
+                </th>
+                <th onclick="toggleSort('name')" class="py-3 px-4 cursor-pointer hover:text-indigo-600 transition">
+                  <div class="inline-flex items-center gap-1">
+                    <span>Repository</span>
+                    ${getSortIcon("name")}
+                  </div>
+                </th>
+                <th onclick="toggleSort('status')" class="py-3 px-4 cursor-pointer hover:text-indigo-600 transition">
+                  <div class="inline-flex items-center gap-1">
+                    <span>Status</span>
+                    ${getSortIcon("status")}
+                  </div>
+                </th>
+                <th class="py-3 px-4">Version</th>
+                <th onclick="toggleSort('backups')" class="py-3 px-4 cursor-pointer hover:text-indigo-600 transition">
+                  <div class="inline-flex items-center gap-1">
+                    <span>Backups</span>
+                    ${getSortIcon("backups")}
+                  </div>
+                </th>
+                <th onclick="toggleSort('last_used')" class="py-3 px-4 cursor-pointer hover:text-indigo-600 transition">
+                  <div class="inline-flex items-center gap-1">
+                    <span>Last Used</span>
+                    ${getSortIcon("last_used")}
+                  </div>
+                </th>
+                <th class="py-3 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+              ${items
+                .map((p) => {
+                  const safePath = escapeHtml(normPath(p.path));
+                  const isExt = String(p.type || "").startsWith("chrome_extension");
+                  const pendingBadge =
+                    p.pending_ai_count > 0
+                      ? `<span class="ml-2 font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700">${p.pending_ai_count} AI pending</span>`
+                      : "";
+
+                  // สถานะ Online / Offline ของ .bat server
+                  let statusHtml = `<span class="font-mono text-[11px] text-muted">—</span>`;
+                  if (p.has_bat) {
+                    const portTxt = p.service_port ? ` :${p.service_port}` : "";
+                    statusHtml = p.service_online
+                      ? `<span class="inline-flex items-center gap-1.5 font-mono text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 font-semibold">
+                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Online${portTxt}
+                       </span>`
+                      : `<span class="inline-flex items-center gap-1.5 font-mono text-[11px] px-2 py-0.5 rounded-full bg-slate-500/10 text-muted font-medium">
+                         <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Offline${portTxt}
+                       </span>`;
+                  }
+
+                  // ปุ่ม Power ON / OFF เฉพาะโปรเจกต์ที่มี .bat
+                  const powerBtnHtml = p.has_bat
+                    ? `<button data-action="toggle-service" data-path="${safePath}" data-online="${Boolean(p.service_online)}"
+                       title="${p.service_online ? `Stop Server (${escapeHtml(p.bat_name)})` : `Start Server (${escapeHtml(p.bat_name)})`}"
+                       class="p-1.5 rounded-lg border inline-flex items-center cursor-pointer transition ${
+                         p.service_online
+                           ? "bg-emerald-500/15 border-emerald-400 text-emerald-600 hover:bg-rose-500/15 hover:border-rose-400 hover:text-rose-600"
+                           : "border-slate-200 dark:border-slate-600 text-slate-500 hover:border-emerald-400 hover:text-emerald-600"
+                       }">
+                       ${Icons.power}
+                     </button>`
+                    : `<span class="p-1.5 rounded-lg border border-transparent opacity-25 inline-flex items-center cursor-not-allowed" title="No .bat launcher in folder">
+                       ${Icons.power}
+                     </span>`;
+
+                  // ปุ่ม Restart เฉพาะโปรเจกต์ที่มี .bat และกำลัง Online อยู่
+                  const restartBtnHtml =
+                    p.has_bat && p.service_online
+                      ? `<button data-action="restart-service" data-path="${safePath}"
+                         title="Restart Server (${escapeHtml(p.bat_name)})"
+                         class="p-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-500/10 text-amber-600 hover:bg-amber-500/20 inline-flex items-center cursor-pointer transition">
+                         ${Icons.refreshCw}
+                       </button>`
+                      : "";
+
+                  // [PATCH] ปุ่มเปิดหน้า Index ของโปรเจกต์เฉพาะตัวที่ Online และตรวจเจอ Port
+                  const openServiceBtnHtml =
+                    p.service_online && p.service_port
+                      ? `<button data-action="open-service" data-port="${p.service_port}"
+                         title="Open Index (http://localhost:${p.service_port}/)"
+                         class="p-1.5 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-indigo-500/10 text-indigo-600 hover:bg-indigo-500/20 inline-flex items-center cursor-pointer transition">
+                         ${Icons.externalLink}
+                       </button>`
+                      : "";
+
+                  return `
+                  <tr data-action="open-workspace" data-path="${safePath}" class="hover-row hover:bg-slate-50 cursor-pointer transition ${p.exists ? "" : "opacity-60"}">
+                    <td class="py-3 px-4 font-mono">
+                      <span class="px-2 py-0.5 rounded-md font-semibold ${isExt ? "bg-indigo-500/10 text-indigo-600" : "bg-amber-500/10 text-amber-600"}">
+                        ${isExt ? "EXT" : "GEN"}
+                      </span>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        ${renderRepoIcon(p, "w-7 h-7")}
+                        <div class="min-w-0">
+                          <div class="font-semibold text-sm flex items-center">${escapeHtml(p.name)}${pendingBadge}</div>
+                          <div class="font-mono text-[11px] text-muted">${safePath}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 whitespace-nowrap">${statusHtml}</td>
+                    <td class="py-3 px-4 font-mono font-semibold text-emerald-600">v${escapeHtml(p.current_version || "1.0.0")}</td>
+                    <td class="py-3 px-4 font-mono">${p.backup_count || 0}</td>
+                    <td class="py-3 px-4 font-mono text-muted">${escapeHtml(p.last_used || "-")}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center justify-end gap-1.5">
+                        ${openServiceBtnHtml}
+                        ${restartBtnHtml}
+                        ${powerBtnHtml}
+                        <button data-action="open-folder" data-path="${safePath}" title="Open Folder in Explorer"
+                          class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-600 hover:border-indigo-400 text-slate-600 dark:text-slate-300 inline-flex items-center cursor-pointer transition">
+                          ${Icons.folderOpen}
+                        </button>
+                        ${
+                          isExt
+                            ? `<button data-action="export-zip" data-path="${safePath}" title="1-Click Export .zip to releases/ & Open Explorer"
+                          class="p-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white inline-flex items-center cursor-pointer transition">
+                          ${Icons.archive}
+                        </button>`
+                            : ""
+                        }
+                        <button data-action="quick-run" data-path="${safePath}" title="1-Click Quick Backup & Summary"
+                          class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center cursor-pointer transition">
+                          ${Icons.play}
+                        </button>
+                        ${
+                          !p.exists
+                            ? `<button data-action="remove-repo" data-path="${safePath}" data-name="${escapeHtml(p.name)}" title="Remove Missing Path from Studio List"
+                          class="p-1.5 rounded-lg border border-rose-200 dark:border-rose-800 hover:bg-rose-500/10 text-rose-600 inline-flex items-center cursor-pointer transition">
+                          ${Icons.trash}
+                        </button>`
+                            : ""
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                `;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      }
+
+      // 1-Click Run จากหน้า Dashboard โดยตรง
+      async function quickOneClickRun(repoPath) {
+        showToast("Running 1-Click Backup & Summary...");
+        const data = await apiFetch("/api/project/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: repoPath, note: "", sync_readme: true }),
+        });
+        if (!data.ok) {
+          alert("Error: " + data.error);
+          return;
+        }
+        showToast(`Backup created: ${data.snapshot}`);
+        await loadAppState();
+      }
+
+      // เปิดหน้า Workspace เจาะลึกของโปรเจกต์
+      async function openWorkspace(repoPath) {
+        const targetNorm = normPath(repoPath);
+        const data = await apiFetch(
+          `/api/project/inspect?path=${encodeURIComponent(targetNorm)}`,
+        );
+        if (!data.ok) {
+          alert("Cannot open repository: " + data.error);
+          return;
+        }
+
+        AppState.activeRepo = AppState.profiles.find(
+          (x) => normPath(x.path) === targetNorm,
+        ) || { path: targetNorm, history: [] };
+        AppState.activeInspect = data;
+
+        document.getElementById("ws-title").textContent = data.info.name;
+        document.getElementById("ws-path").textContent = normPath(data.path);
+        document.getElementById("ws-version-pill").textContent =
+          `v${data.info.version}`;
+        const isExtWs = String(data.info.type || "").startsWith("chrome_extension");
+        document.getElementById("ws-type-badge").textContent = isExtWs
+          ? "EXT"
+          : "GEN";
+        const wsIconImg = document.getElementById("ws-icon-img");
+        if (isExtWs && data.has_icon) {
+          wsIconImg.src = `/api/project/icon?path=${encodeURIComponent(normPath(data.path))}`;
+          wsIconImg.classList.remove("hidden");
+        } else {
+          wsIconImg.src = "";
+          wsIconImg.classList.add("hidden");
+        }
+        document
+          .getElementById("ws-btn-export-zip")
+          .classList.toggle("hidden", !isExtWs);
+        document
+          .getElementById("tab-ws-store")
+          .classList.toggle("hidden", !isExtWs);
+
+        const verInput = document.getElementById("ws-version-input");
+        verInput.value = data.info.version;
+        verInput.disabled = false;
+
+        const lockNote = document.getElementById("ws-lock-note");
+        lockNote.textContent = data.info.locked
+          ? "Synced with manifest.json"
+          : "Editable (project.json)";
+
+        ["btn-bump-major", "btn-bump-minor", "btn-bump-patch"].forEach((id) => {
+          document.getElementById(id).disabled = false;
+          document.getElementById(id).classList.remove("opacity-40");
+        });
+
+        const sel = document.getElementById("ws-baseline-select");
+        sel.innerHTML =
+          `<option value="">(Auto: Latest Timestamp Backup)</option>` +
+          data.backups
+            .map(
+              (b) =>
+                `<option value="${escapeHtml(b.full_path)}">${escapeHtml(b.folder_name)} (${escapeHtml(b.display_time)})</option>`,
+            )
+            .join("");
+
+        document.getElementById("lbl-backfill-ws").textContent =
+          `Summarize Pending (${data.pending_ai_count})`;
+        document.getElementById("ws-note-input").value = "";
+
+        // แสดง History Pills
+        const hist = AppState.activeRepo.history || [];
+        document.getElementById("ws-history-pills").innerHTML = hist.length
+          ? hist
+              .slice()
+              .reverse()
+              .map(
+                (h) => `
+            <span class="font-mono text-xs px-2.5 py-1 rounded-lg surface-subtle bg-slate-100 border border-slate-200">
+              <strong class="text-indigo-600">${escapeHtml(h.version)}</strong> · <span class="text-muted">${escapeHtml(h.date)}</span>
+            </span>
+          `,
+              )
+              .join("")
+          : `<span class="text-xs text-muted">No recorded history yet.</span>`;
+
+        switchWsTab("commit");
+        document.getElementById("workspace-modal").classList.remove("hidden");
+        document.getElementById("workspace-modal").classList.add("flex");
+
+        await previewWorkspaceDiff();
+      }
+
+      function closeWorkspace() {
+        document.getElementById("workspace-modal").classList.add("hidden");
+        document.getElementById("workspace-modal").classList.remove("flex");
+        AppState.activeInspect = null;
+      }
+
+      function switchWsTab(tabName) {
+        ["commit", "diff", "changelog", "store"].forEach((t) => {
+          const btn = document.getElementById(`tab-ws-${t}`);
+          const pane = document.getElementById(`pane-ws-${t}`);
+          const active = t === tabName;
+          btn.className = `pb-2.5 border-b-2 flex items-center gap-1.5 cursor-pointer shrink-0 ${active ? "border-indigo-600 text-indigo-600" : "border-transparent text-muted hover:text-indigo-500"}`;
+          pane.classList.toggle("hidden", !active);
+        });
+        if (tabName === "changelog") loadWorkspaceChangelog();
+        if (tabName === "store") loadStoreReadiness();
+      }
+
+      // 1-Click Export .zip ลงโฟลเดอร์ releases/ ของโปรเจกต์ + เปิด Explorer ชี้ไฟล์ทันที
+      async function exportRepoZip(repoPath) {
+        const targetNorm = normPath(repoPath);
+        showToast("Creating .zip in releases/ ...");
+        const data = await apiFetch("/api/project/export-zip", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: targetNorm, open_explorer: true }),
+        });
+        if (!data.ok) {
+          if ((data.error || "").includes("404") || (data.error || "").includes("Endpoint not found")) {
+            alert(
+              "Export endpoint not found (404).\nกรุณาปิดแล้วเปิด start_lazy.bat ใหม่เพื่อให้ server.py โหลดเวอร์ชันล่าสุดครับ",
+            );
+          } else {
+            alert("Export .zip failed: " + data.error);
+          }
+          return;
+        }
+        const kb = Math.max(1, Math.round((data.size_bytes || 0) / 1024));
+        showToast(`Saved ${data.rel_path} (${data.file_count} files, ${kb} KB)`);
+      }
+
+      function exportCurrentRepoZip() {
+        if (!AppState.activeInspect) return;
+        exportRepoZip(AppState.activeInspect.path);
+      }
+
+      async function copyTextWithFeedback(btnEl, text) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        const origHtml = btnEl.dataset.origHtml || btnEl.innerHTML;
+        btnEl.dataset.origHtml = origHtml;
+        btnEl.innerHTML = `${Icons.check}<span>Copied</span>`;
+        showToast("Copied to clipboard");
+        setTimeout(() => {
+          if (btnEl) btnEl.innerHTML = origHtml;
+        }, 1200);
+      }
+
+      async function loadStoreReadiness() {
+        if (!AppState.activeInspect) return;
+        const repoPath = AppState.activeInspect.path;
+        const checksBox = document.getElementById("ws-store-checks");
+        const listBox = document.getElementById("ws-store-listing-box");
+        checksBox.innerHTML = `<div class="text-xs text-muted font-mono">Inspecting manifest.json & Chrome Web Store rules...</div>`;
+        if (!AppState.activeStorePath || AppState.activeStorePath !== repoPath) {
+          listBox.innerHTML = `<div class="surface-subtle bg-slate-50 p-5 rounded-xl border border-slate-200 text-center text-xs text-muted">Click <strong>Generate Store Pack (AI)</strong> above to create ready-to-paste Chrome Web Store fields.</div>`;
+        }
+
+        const data = await apiFetch(
+          `/api/project/store-check?path=${encodeURIComponent(repoPath)}`,
+        );
+        if (!data.ok) {
+          checksBox.innerHTML = `<div class="text-xs text-rose-600 font-mono">Error: ${escapeHtml(data.error)}</div>`;
+          return;
+        }
+
+        const checks = (data.readiness && data.readiness.checks) || [];
+        checksBox.innerHTML = checks
+          .map((c) => {
+            const badge =
+              c.level === "pass"
+                ? `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 font-semibold">PASS</span>`
+                : c.level === "warn"
+                  ? `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 font-semibold">WARN</span>`
+                  : `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 font-semibold">FAIL</span>`;
+            return `
+              <div class="surface-card bg-white p-3 rounded-xl border border-slate-200 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold">${escapeHtml(c.title)}</span>
+                  ${badge}
+                </div>
+                <p class="text-[11px] text-muted leading-snug">${escapeHtml(c.detail)}</p>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderStoreFieldCard(title, subtitle, value, fieldId) {
+        const textVal = String(value || "").trim();
+        return `
+          <div class="surface-card bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-3.5 py-2 surface-subtle bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-xs font-semibold">${escapeHtml(title)}</span>
+                ${subtitle ? `<span class="ml-2 font-mono text-[10px] text-muted">${escapeHtml(subtitle)}</span>` : ""}
+              </div>
+              <button data-copy-field="${escapeHtml(fieldId)}"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-600 hover:border-indigo-400 text-[11px] font-medium cursor-pointer transition shrink-0">
+                ${Icons.copy}<span>Copy</span>
+              </button>
+            </div>
+            <pre id="${escapeHtml(fieldId)}" class="p-3.5 font-mono text-xs whitespace-pre-wrap leading-relaxed select-all">${escapeHtml(textVal || "—")}</pre>
+          </div>
+        `;
+      }
+
+      async function generateStoreListing() {
+        if (!AppState.activeInspect) return;
+        const repoPath = AppState.activeInspect.path;
+        const lang = document.getElementById("ws-store-lang").value;
+        const btn = document.getElementById("ws-btn-gen-store");
+        const box = document.getElementById("ws-store-listing-box");
+
+        btn.disabled = true;
+        btn.classList.add("opacity-60");
+        box.innerHTML = `<div class="surface-subtle bg-slate-50 p-6 rounded-xl border border-slate-200 text-center text-xs text-muted font-mono">Generating Chrome Web Store copy-paste fields with Gemini AI...</div>`;
+
+        try {
+          const data = await apiFetch("/api/project/store-listing", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ path: repoPath, lang }),
+          });
+          if (!data.ok) {
+            box.innerHTML = `<div class="surface-subtle bg-rose-500/10 p-4 rounded-xl border border-rose-300 text-xs text-rose-600 font-mono">Error: ${escapeHtml(data.error)}</div>`;
+            return;
+          }
+
+          const L = data.listing;
+          AppState.activeStorePath = repoPath;
+          const shortLen = (L.short_description || "").length;
+
+          const perms = L.permission_justifications || {};
+          const permEntries = Object.entries(perms);
+          const permsHtml = permEntries.length
+            ? permEntries
+                .map(([perm, reason], idx) =>
+                  renderStoreFieldCard(
+                    `Permission: ${perm}`,
+                    "Privacy Practices → Permission Justification",
+                    reason,
+                    `store-perm-${idx}`,
+                  ),
+                )
+                .join("")
+            : `<div class="surface-subtle bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-muted">No special permission justifications required.</div>`;
+
+          box.innerHTML = `
+            <div class="flex items-center justify-between text-[11px] font-mono text-muted">
+              <span>Generated with <strong>${escapeHtml(L.model)}</strong> — click Copy on any card to paste into Chrome Web Store Dashboard</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${renderStoreFieldCard("Short Description (Summary)", `${shortLen}/132 chars`, L.short_description, "store-short-desc")}
+              ${renderStoreFieldCard("Suggested Category", "Store Listing → Category", L.suggested_category, "store-category")}
+            </div>
+            ${renderStoreFieldCard("Detailed Description", "Store Listing → Description", L.detailed_description, "store-detail-desc")}
+            ${renderStoreFieldCard("What's New (Release Notes)", "Package / Version update notes", L.whats_new, "store-whats-new")}
+            ${renderStoreFieldCard("Single Purpose Statement", "Privacy Tab → Single Purpose", L.single_purpose, "store-single-purpose")}
+            <div class="space-y-2.5">${permsHtml}</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${renderStoreFieldCard("Remote Code Declaration", "Privacy Tab → Remote Code", L.remote_code_declaration, "store-remote-code")}
+              ${renderStoreFieldCard("Data Usage Summary", "Privacy Tab → Data Usage", L.data_usage_summary, "store-data-usage")}
+            </div>
+            ${renderStoreFieldCard("Privacy Policy (Ready to Host / Paste)", "Privacy Tab → Privacy Policy", L.privacy_policy, "store-privacy-policy")}
+          `;
+          showToast("Chrome Web Store pack generated!");
+        } finally {
+          btn.disabled = false;
+          btn.classList.remove("opacity-60");
+        }
+      }
+
+      async function previewWorkspaceDiff() {
+        if (!AppState.activeInspect) return;
+        const repoPath = AppState.activeInspect.path;
+        const baselineDir = document.getElementById("ws-baseline-select").value;
+        const statsLine = document.getElementById("ws-diff-stats-line");
+        statsLine.textContent = "Scanning files & computing diff...";
+
+        const data = await apiFetch("/api/project/diff", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: repoPath, baseline_dir: baselineDir }),
+        });
+        if (!data.ok) {
+          statsLine.textContent = "Diff error: " + data.error;
+          return;
+        }
+
+        AppState.activeDiff = data.diff;
+        const d = data.diff;
+        statsLine.textContent = d.has_baseline
+          ? `Baseline: ${d.baseline_name} — Modified: ${d.modified.length} · Added: ${d.added.length} · Deleted: ${d.deleted.length}`
+          : `Initial Run (No previous backup) — ${d.file_count} files ready`;
+
+        renderDiffViewer(d);
+      }
+
+      function renderDiffViewer(diff) {
+        const box = document.getElementById("ws-diff-files-list");
+        const entries = Object.entries(diff.diffs || {});
+        if (!entries.length) {
+          box.innerHTML = `<div class="surface-subtle bg-slate-50 p-6 rounded-xl border border-slate-200 text-center text-xs text-muted">No modified text diffs to display against selected baseline.</div>`;
+          return;
+        }
+
+        box.innerHTML = entries
+          .map(([rel, rawDiff]) => {
+            const st = diff.stats[rel] || [0, 0];
+            const linesHtml = rawDiff
+              .split("\n")
+              .map((line) => {
+                let cls = "";
+                if (line.startsWith("+") && !line.startsWith("+++"))
+                  cls = "diff-add";
+                else if (line.startsWith("-") && !line.startsWith("---"))
+                  cls = "diff-del";
+                else if (line.startsWith("@@")) cls = "diff-hunk";
+                return `<div class="px-3 py-0.5 ${cls}">${escapeHtml(line) || " "}</div>`;
+              })
+              .join("");
+
+            return `
+          <div class="surface-card bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-3.5 py-2 surface-subtle bg-slate-100 border-b border-slate-200 flex items-center justify-between font-mono text-xs">
+              <span class="font-semibold">${escapeHtml(rel)}</span>
+              <span><strong class="text-emerald-600">+${st[0]}</strong> / <strong class="text-rose-600">-${st[1]}</strong></span>
+            </div>
+            <div class="font-mono text-[11px] overflow-x-auto py-1 leading-relaxed">${linesHtml}</div>
+          </div>
+        `;
+          })
+          .join("");
+      }
+
+      async function loadWorkspaceChangelog() {
+        if (!AppState.activeInspect) return;
+        const repoPath = AppState.activeInspect.path;
+        const pre = document.getElementById("ws-changelog-content");
+        pre.textContent = "Loading Log/CHANGELOG.md...";
+        const data = await apiFetch(
+          `/api/project/changelog?path=${encodeURIComponent(repoPath)}`,
+        );
+        if (!data.ok) {
+          pre.textContent = "Error loading CHANGELOG.md: " + data.error;
+          return;
+        }
+        pre.textContent = data.exists
+          ? data.content
+          : "Log/CHANGELOG.md has not been generated yet.";
+      }
+
+      async function bumpWsVersion(part) {
+        if (!AppState.activeInspect) return;
+        const repoPath = AppState.activeInspect.path;
+        const curVer = document.getElementById("ws-version-input").value.trim();
+        const data = await apiFetch("/api/project/bump", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: repoPath, part, version: curVer }),
+        });
+        if (!data.ok) {
+          alert(data.error);
+          return;
+        }
+        document.getElementById("ws-version-input").value = data.version;
+        document.getElementById("ws-version-pill").textContent =
+          `v${data.version}`;
+        showToast(`Version bumped to v${data.version}`);
+        await loadAppState();
+        if (AppState.activeInspect && AppState.activeInspect.info && AppState.activeInspect.info.locked) {
+          await previewWorkspaceDiff();
+        }
+      }
+
+      async function executeWorkspaceRun() {
+        if (!AppState.activeInspect) return;
+        const repoPath = AppState.activeInspect.path;
+        const note = document.getElementById("ws-note-input").value.trim();
+        const baselineDir = document.getElementById("ws-baseline-select").value;
+        const syncReadme = document.getElementById("ws-sync-readme").checked;
+        const version = document
+          .getElementById("ws-version-input")
+          .value.trim();
+
+        const btn = document.getElementById("ws-btn-run");
+        const origBtnHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.classList.add("opacity-60");
+        btn.innerHTML = `${Icons.rocket}<span>Backing up...</span>`;
+
+        try {
+          const data = await apiFetch("/api/project/run", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              path: repoPath,
+              note,
+              baseline_dir: baselineDir,
+              sync_readme: syncReadme,
+              version,
+            }),
+          });
+          if (!data.ok) {
+            alert("Backup failed: " + data.error);
+            return;
+          }
+          showToast(`Saved backup/${data.snapshot}`);
+          await loadAppState();
+          await openWorkspace(repoPath);
+        } finally {
+          btn.disabled = false;
+          btn.classList.remove("opacity-60");
+          btn.innerHTML = origBtnHtml;
+        }
+      }
+
+      async function backfillWsPending() {
+        if (!AppState.activeInspect) return;
+        const repoPath = AppState.activeInspect.path;
+        const data = await apiFetch("/api/project/backfill", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: repoPath }),
+        });
+        if (!data.ok) {
+          alert(data.error);
+          return;
+        }
+        showToast(
+          data.started
+            ? `Summarizing ${data.started} pending entries...`
+            : "No pending entries.",
+        );
+        await loadAppState();
+      }
+
+      async function removeCurrentRepo() {
+        if (!AppState.activeInspect) return;
+        const repoPath = AppState.activeInspect.path;
+        if (
+          !confirm(
+            `Remove "${AppState.activeInspect.info.name}" from Studio list?\n(Files on disk will NOT be deleted)`,
+          )
+        )
+          return;
+        const data = await apiFetch("/api/profile/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: repoPath }),
+        });
+        if (!data.ok) {
+          alert("Delete failed: " + data.error);
+          return;
+        }
+        closeWorkspace();
+        showToast("Repository removed from Studio.");
+        await loadAppState();
+      }
+
+      // Add Repository Modal
+      function openAddRepoModal() {
+        document.getElementById("inp-new-repo-path").value = "";
+        document.getElementById("add-repo-modal").classList.remove("hidden");
+        document.getElementById("add-repo-modal").classList.add("flex");
+      }
+      function closeAddRepoModal() {
+        document.getElementById("add-repo-modal").classList.add("hidden");
+        document.getElementById("add-repo-modal").classList.remove("flex");
+      }
+      async function submitAddRepo() {
+        const p = document.getElementById("inp-new-repo-path").value.trim();
+        if (!p) return;
+        const data = await apiFetch("/api/profile/add", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: p }),
+        });
+        if (!data.ok) {
+          alert(data.error);
+          return;
+        }
+        closeAddRepoModal();
+        showToast(`Added ${data.info.name}`);
+        await loadAppState();
+      }
+
+      // Gemini Config Modal
+      function openGeminiModal() {
+        document.getElementById("inp-gem-key").value = "";
+        document.getElementById("lbl-gem-masked").textContent = AppState.gemini
+          .has_key
+          ? `Current saved key: ${AppState.gemini.masked_key}`
+          : "No API key saved yet.";
+        document.getElementById("inp-gem-model").value =
+          AppState.gemini.model || "gemini-3.8-flash";
+        document.getElementById("chk-gem-auto").checked =
+          AppState.gemini.auto_summarize !== false;
+        document.getElementById("lbl-gem-test-status").textContent = "";
+        document.getElementById("gemini-modal").classList.remove("hidden");
+        document.getElementById("gemini-modal").classList.add("flex");
+      }
+      function closeGeminiModal() {
+        document.getElementById("gemini-modal").classList.add("hidden");
+        document.getElementById("gemini-modal").classList.remove("flex");
+      }
+      async function testGeminiConnection() {
+        const status = document.getElementById("lbl-gem-test-status");
+        status.textContent = "Testing connection...";
+        const data = await apiFetch("/api/gemini/test", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            api_key: document.getElementById("inp-gem-key").value.trim(),
+            model: document.getElementById("inp-gem-model").value.trim(),
+          }),
+        });
+        status.textContent = data.ok
+          ? `Connected! (${data.reply})`
+          : `Error: ${data.error}`;
+      }
+      async function saveGeminiConfig() {
+        const data = await apiFetch("/api/gemini/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            api_key: document.getElementById("inp-gem-key").value.trim(),
+            model: document.getElementById("inp-gem-model").value.trim(),
+            auto_summarize: document.getElementById("chk-gem-auto").checked,
+          }),
+        });
+        if (!data.ok) {
+          alert("Save failed: " + data.error);
+          return;
+        }
+        closeGeminiModal();
+        showToast("Saved Gemini AI settings.");
+        await loadAppState();
+      }
+
+      // Event delegation สำหรับรายการ Repository (ปลอดภัยจาก XSS / quote ใน path)
+      function bindEventDelegation() {
+        const container = document.getElementById("repo-list-container");
+        container.addEventListener("click", (e) => {
+          const actionEl = e.target.closest("[data-action]");
+          if (!actionEl) return;
+          const action = actionEl.dataset.action;
+          const repoPath = actionEl.dataset.path || "";
+
+          if (action === "toggle-service") {
+            e.stopPropagation();
+            toggleRepoService(repoPath, actionEl.dataset.online === "true");
+          } else if (action === "restart-service") {
+            e.stopPropagation();
+            restartRepoService(repoPath);
+          } else if (action === "open-service") {
+            e.stopPropagation();
+            openRepoService(actionEl.dataset.port);
+          } else if (action === "open-folder") {
+            e.stopPropagation();
+            openRepoFolder(repoPath);
+          } else if (action === "export-zip") {
+            e.stopPropagation();
+            exportRepoZip(repoPath);
+          } else if (action === "quick-run") {
+            e.stopPropagation();
+            quickOneClickRun(repoPath);
+          } else if (action === "remove-repo") {
+            e.stopPropagation();
+            removeRepoFromTable(repoPath, actionEl.dataset.name || "");
+          } else if (action === "open-workspace") {
+            openWorkspace(repoPath);
+          }
+        });
+
+        // ปิด Modal ด้วยปุ่ม Escape หรือคลิกที่ฉากหลัง
+        document.addEventListener("keydown", (e) => {
+          if (e.key !== "Escape") return;
+          if (!document.getElementById("gemini-modal").classList.contains("hidden")) {
+            closeGeminiModal();
+          } else if (!document.getElementById("add-repo-modal").classList.contains("hidden")) {
+            closeAddRepoModal();
+          } else if (!document.getElementById("workspace-modal").classList.contains("hidden")) {
+            closeWorkspace();
+          }
+        });
+
+        [
+          ["workspace-modal", closeWorkspace],
+          ["add-repo-modal", closeAddRepoModal],
+          ["gemini-modal", closeGeminiModal],
+        ].forEach(([id, closeFn]) => {
+          const el = document.getElementById(id);
+          el.addEventListener("click", (e) => {
+            if (e.target === el) closeFn();
+          });
+        });
+
+        // Event delegation สำหรับปุ่ม Copy ในแท็บ Store Listing
+        document
+          .getElementById("ws-store-listing-box")
+          .addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-copy-field]");
+            if (!btn) return;
+            const targetEl = document.getElementById(btn.dataset.copyField);
+            if (!targetEl) return;
+            copyTextWithFeedback(btn, targetEl.textContent || "");
+          });
+
+        // รีเฟรชสถานะเต็มเมื่อกลับมาโฟกัสหน้าต่างนี้
+        window.addEventListener("focus", () => {
+          loadAppState();
+        });
+      }
+
+      // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จ
+      function initStudio() {
+        document.getElementById("brand-logo").innerHTML = Icons.gitBranch;
+        document.getElementById("icon-plus-btn").innerHTML = Icons.plus;
+        document.getElementById("icon-key-btn").innerHTML = Icons.key;
+        document.getElementById("icon-activity").innerHTML = Icons.activity;
+        document.getElementById("icon-search").innerHTML = Icons.search;
+        document.getElementById("ws-btn-export-zip").innerHTML =
+          `${Icons.archive}<span>Export .zip</span>`;
+        document.getElementById("ws-btn-delete").innerHTML = Icons.trash;
+        document.getElementById("ws-btn-close").innerHTML = Icons.close;
+        document.getElementById("btn-close-add").innerHTML = Icons.close;
+        document.getElementById("btn-close-gem").innerHTML = Icons.close;
+        document.getElementById("icon-sparkle-ws").innerHTML = Icons.sparkle;
+        document.getElementById("icon-sparkle-store").innerHTML = Icons.sparkle;
+        document.getElementById("icon-rocket-ws").innerHTML = Icons.rocket;
+        document.getElementById("tab-ws-commit").innerHTML =
+          `${Icons.gitBranch}<span>Commit & Backup</span>`;
+        document.getElementById("tab-ws-diff").innerHTML =
+          `${Icons.fileDiff}<span>Live Diff</span>`;
+        document.getElementById("tab-ws-changelog").innerHTML =
+          `${Icons.book}<span>CHANGELOG.md</span>`;
+        document.getElementById("tab-ws-store").innerHTML =
+          `${Icons.store}<span>Store Listing</span>`;
+
+        applyTheme();
+        bindEventDelegation();
+        loadAppState();
+        checkMonthlyAuditBanner();
+        // Poll แบบเบาเฉพาะสถานะ AI ทุก 4 วินาที (ไม่สแกนดิสก์ทั้ง 16 โปรเจกต์)
+        setInterval(pollAiStatus, 4000);
+        // รีเฟรชสถานะเต็มทุก 30 วินาทีเฉพาะเมื่อแท็บเปิดอยู่
+        setInterval(() => {
+          if (!document.hidden) loadAppState();
+        }, 30000);
+      }
+
+      // [PATCH] เช็กสถานะ Monthly Hygiene Audit (<1ms) เพื่อแสดงแถบเตือนใต้ Header เดือนละ 1 ครั้ง
+      async function checkMonthlyAuditBanner() {
+        try {
+          const res = await fetch("/api/hygiene", { cache: "no-store" });
+          const data = await res.json();
+          const banner = document.getElementById("monthly-audit-banner");
+          const lbl = document.getElementById("monthly-audit-text");
+          if (!banner || !data || !data.ok) return;
+          if (data.is_due) {
+            lbl.textContent = data.audited_at
+              ? `Monthly Workspace Hygiene Audit due (last run: ${data.audited_at}, ${data.days_since}d ago).`
+              : "Monthly Workspace Hygiene Audit has not been run yet — run once to set your 30-day baseline.";
+            banner.classList.remove("hidden");
+          } else {
+            banner.classList.add("hidden");
+          }
+        } catch (_) {}
+      }
+
+      async function runQuickMonthlyAudit() {
+        const btn = document.getElementById("btn-quick-audit");
+        if (!btn) return;
+        btn.disabled = true;
+        btn.textContent = "Scanning...";
+        try {
+          const res = await fetch("/api/hygiene/run", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ threshold_mb: 100 }),
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            document.getElementById("monthly-audit-banner")?.classList.add("hidden");
+            if (typeof showToast === "function") {
+              showToast(`Audit complete: ${data.summary?.bloat_count || 0} heavy folders, ${data.summary?.missing_ignore_count || 0} missing .lazyignore.`);
+            }
+          }
+        } catch (_) {
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Run Audit Now";
+        }
+      }
+
+      initStudio();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daisy 2D Agent Stage — Interactive Mockup</title>
+  <style>
+    /* =========================================================================
+     * [BASELINE] สไตล์หลัก Daylight + Dark Mode (body.dark-cms) แบบ Zero-Build
+     * ========================================================================= */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+
+    body.dark-cms {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-soft: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #818cf8;
+      --accent-soft: #1e1b4b;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn.state-pill {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      padding: 5px 10px;
+    }
+
+    .stage-wrap {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    canvas#stage-canvas {
+      display: block;
+      width: 100%;
+      height: 340px;
+      cursor: pointer;
+    }
+
+    .classic-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      background: var(--surface-soft);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .classic-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 110px;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .inspector-grid { grid-template-columns: 1fr; }
+    }
+
+    .mono-box {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      overflow-x: auto;
+      color: var(--text);
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .svg-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- แถบหัวข้อหลัก + ปุ่มสลับโหมด 2D / Classic + Dark Mode -->
+    <div class="card topbar">
+      <div class="brand">
+        <div class="brand-icon" data-icon="cpu"></div>
+        <div>
+          <h1 class="title">Daisy 2D Agent Stage (Procedural Vector Mockup)</h1>
+          <div class="subtitle">Same /api/status JSON · 6 States · Zero Image Assets · Auto-Pause on Tab Hide</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-sim" class="btn active" onclick="toggleSim()">
+          <span data-icon="play"></span>
+          <span id="sim-label">Auto-Simulate: ON</span>
+        </button>
+        <button id="btn-view-2d" class="btn active" onclick="setViewMode('2d')">
+          <span data-icon="sparkles"></span>
+          <span>2D Stage</span>
+        </button>
+        <button id="btn-view-classic" class="btn" onclick="setViewMode('classic')">
+          <span data-icon="bars"></span>
+          <span>Classic %</span>
+        </button>
+        <button id="btn-theme" class="btn" onclick="toggleTheme()" title="Toggle Daylight / Dark">
+          <span data-icon="moon"></span>
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- แผงควบคุมทดสอบ 6 ท่ามาตรฐานสำหรับ Worker ที่เลือก -->
+    <div class="card">
+      <div class="section-label">
+        <span>Test 6 Standard States on Selected Worker (<strong id="selected-worker-name">W1 · Cleaner</strong>)</span>
+        <span class="hint">Tip: Click any character on the canvas to select</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn state-pill" onclick="forceState('IDLE')">1. IDLE</button>
+        <button class="btn state-pill" onclick="forceState('WORKING')">2. WORKING</button>
+        <button class="btn state-pill" onclick="forceState('WALKING')">3. WALKING</button>
+        <button class="btn state-pill" onclick="forceState('COOLDOWN')">4. COOLDOWN (429)</button>
+        <button class="btn state-pill" onclick="forceState('HITL_WAIT')">5. HITL_WAIT (!)</button>
+        <button class="btn state-pill" onclick="forceState('ERROR')">6. ERROR</button>
+        <button class="btn state-pill" onclick="triggerDeliver()">Deliver to Shelf</button>
+      </div>
+    </div>
+
+    <!-- พื้นที่แสดงผลหลัก: 2D Canvas Stage หรือ Classic Progress Bar -->
+    <div class="card" style="padding: 12px;">
+      <div id="stage-wrap" class="stage-wrap">
+        <canvas id="stage-canvas"></canvas>
+      </div>
+      <div id="classic-wrap" class="classic-wrap"></div>
+    </div>
+
+    <!-- กล่องเทียบ JSON จริงจาก /api/status (ให้เห็นว่าใช้ข้อมูลชุดเดียวกันเป๊ะ) -->
+    <div class="inspector-grid">
+      <div class="card">
+        <div class="section-label">
+          <span>Live /api/status Payload (Shared Source of Truth)</span>
+          <span class="hint">Pure JSON drives both views</span>
+        </div>
+        <pre id="json-preview" class="mono-box"></pre>
+      </div>
+
+      <div class="card">
+        <div class="section-label">
+          <span>Activity Feed (Simulated Pipeline Events)</span>
+          <span class="hint" id="fps-badge">60 fps</span>
+        </div>
+        <pre id="event-log" class="mono-box"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // [BASELINE] ชุดไอคอน Line SVG 1.75px (ไม่ใช้ OS Emoji ใน UI)
+    // =========================================================================
+    const SVG_PATHS = {
+      cpu: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+      play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+      sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+      bars: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/>',
+      moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41M17.66 6.34l1.41-1.41M2 12h2M20 12h2m-2.93 7.07-1.41-1.41M6.34 6.34 4.93 4.93"/>',
+    };
+
+    function hydrateIcons() {
+      document.querySelectorAll("[data-icon]").forEach((el) => {
+        const key = el.getAttribute("data-icon");
+        const path = SVG_PATHS[key] || "";
+        el.innerHTML = `<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+      });
+    }
+
+    // =========================================================================
+    // [BASELINE] สถานะจำลองของทีม Agent 4 ตัว (เลียนแบบ /api/status ของ PJ22/PJ20)
+    // =========================================================================
+    const WORKERS = [
+      { id: "W1", role: "Cleaner",  shirt: "#4f46e5", hat: "#312e81", state: "WORKING",   label: "Ch.014", progress: 64, deskX: 155, deskY: 220, x: 155, y: 220, targetX: 155, targetY: 220, carrying: false },
+      { id: "W2", role: "Cleaner",  shirt: "#0ea5e9", hat: "#0369a1", state: "COOLDOWN",  label: "429: 12s", progress: 38, deskX: 365, deskY: 220, x: 365, y: 220, targetX: 365, targetY: 220, carrying: false },
+      { id: "W3", role: "Auditor",  shirt: "#10b981", hat: "#065f46", state: "HITL_WAIT", label: "2 Flags", progress: 85, deskX: 575, deskY: 220, x: 575, y: 220, targetX: 575, targetY: 220, carrying: false },
+      { id: "W4", role: "LoreSync", shirt: "#f59e0b", hat: "#92400e", state: "IDLE",      label: "PJ20 OK", progress: 100, deskX: 785, deskY: 220, x: 785, y: 220, targetX: 785, targetY: 220, carrying: false },
+    ];
+
+    const SHELF_POS = { x: 880, y: 120 };
+    let shelfBooks = 7;
+    let selectedIdx = 0;
+    let autoSim = true;
+    let viewMode = "2d";
+    let particles = [];
+    let logs = [
+      "[16:55:01] Pipeline booted (4 workers online)",
+      "[16:55:03] W1 started cleaning Ch.014 (PJ22)",
+      "[16:55:04] W2 hit 429 rate-limit -> coffee backoff 12s",
+      "[16:55:06] W3 flagged 2 OC names -> waiting for HITL approval",
+    ];
+
+    function pushLog(msg) {
+      const now = new Date().toTimeString().slice(0, 8);
+      logs.unshift(`[${now}] ${msg}`);
+      if (logs.length > 8) logs.pop();
+      document.getElementById("event-log").textContent = logs.join("\n");
+    }
+
+    // =========================================================================
+    // [PATCH] ฟังก์ชันควบคุม UI และปุ่มทดสอบ 6 ท่า
+    // =========================================================================
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle("dark-cms");
+      const btn = document.getElementById("btn-theme");
+      btn.querySelector("[data-icon]").setAttribute("data-icon", isDark ? "sun" : "moon");
+      document.getElementById("theme-label").textContent = isDark ? "Light" : "Dark";
+      hydrateIcons();
+    }
+
+    function toggleSim() {
+      autoSim = !autoSim;
+      document.getElementById("btn-sim").classList.toggle("active", autoSim);
+      document.getElementById("sim-label").textContent = autoSim ? "Auto-Simulate: ON" : "Auto-Simulate: OFF";
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById("btn-view-2d").classList.toggle("active", mode === "2d");
+      document.getElementById("btn-view-classic").classList.toggle("active", mode === "classic");
+      document.getElementById("stage-wrap").style.display = mode === "2d" ? "block" : "none";
+      document.getElementById("classic-wrap").style.display = mode === "classic" ? "flex" : "none";
+      renderClassicView();
+    }
+
+    function updateSelectedLabel() {
+      const w = WORKERS[selectedIdx];
+      document.getElementById("selected-worker-name").textContent = `${w.id} · ${w.role}`;
+    }
+
+    function forceState(newState) {
+      const w = WORKERS[selectedIdx];
+      w.state = newState;
+      w.carrying = false;
+      if (newState === "WALKING") {
+        // สั่งให้เดินไปกลับระหว่างโต๊ะกับชั้นหนังสือ Canon
+        w.targetX = Math.abs(w.x - w.deskX) < 20 ? SHELF_POS.x - 45 : w.deskX;
+        w.targetY = Math.abs(w.x - w.deskX) < 20 ? SHELF_POS.y + 45 : w.deskY;
+        w.label = "Moving";
+      } else {
+        w.targetX = w.deskX;
+        w.targetY = w.deskY;
+        if (newState === "IDLE") w.label = "Standby";
+        if (newState === "WORKING") w.label = "Ch.01" + (4 + selectedIdx);
+        if (newState === "COOLDOWN") w.label = "429: 15s";
+        if (newState === "HITL_WAIT") w.label = "Need OK!";
+        if (newState === "ERROR") w.label = "Timeout!";
+      }
+      pushLog(`${w.id} (${w.role}) -> ${newState}`);
+      refreshInspectors();
+    }
+
+    function triggerDeliver() {
+      const w = WORKERS[selectedIdx];
+      w.state = "WALKING";
+      w.carrying = true;
+      w.targetX = SHELF_POS.x - 42;
+      w.targetY = SHELF_POS.y + 48;
+      w.label = "Deliver!";
+      pushLog(`${w.id} delivering clean chapter to Canon Shelf`);
+      refreshInspectors();
+    }
+
+    // =========================================================================
+    // [BASELINE] อัปเดตมุมมอง Classic Progress Bar และ JSON Inspector
+    // =========================================================================
+    function renderClassicView() {
+      const box = document.getElementById("classic-wrap");
+      box.innerHTML = WORKERS.map((w) => `
+        <div class="classic-row">
+          <div><strong>${w.id}</strong> · ${w.role}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${w.progress}%"></div></div>
+          <div style="text-align:right;font-family:monospace;">${w.state} (${w.progress}%)</div>
+        </div>
+      `).join("");
+    }
+
+    function refreshInspectors() {
+      const payload = {
+        pipeline: "PJ22_Batch_Clean",
+        canon_books: shelfBooks,
+        workers: WORKERS.map((w) => ({
+          id: w.id,
+          role: w.role,
+          state: w.state,
+          task: w.label,
+          progress: w.progress,
+        })),
+      };
+      document.getElementById("json-preview").textContent = JSON.stringify(payload, null, 2);
+      if (viewMode === "classic") renderClassicView();
+    }
+
+    // =========================================================================
+    // [BASELINE] ระบบเรนเดอร์ 2D Canvas (Paper-Doll Vector + พาร์ติเคิล)
+    // =========================================================================
+    const canvas = document.getElementById("stage-canvas");
+    const ctx = canvas.getContext("2d");
+    const LOGICAL_W = 960;
+    const LOGICAL_H = 340;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform((canvas.width / LOGICAL_W), 0, 0, (canvas.height / LOGICAL_H), 0, 0);
+    }
+
+    // คลิกเลือกตัวละครบน Canvas โดยตรง
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
+      const my = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
+      WORKERS.forEach((w, idx) => {
+        const dx = mx - w.x;
+        const dy = my - (w.y - 20);
+        if (Math.hypot(dx, dy) < 42) {
+          selectedIdx = idx;
+          updateSelectedLabel();
+          pushLog(`Selected ${w.id} (${w.role})`);
+        }
+      });
+    });
+
+    function spawnParticle(x, y, type) {
+      particles.push({
+        x, y, type,
+        vx: (Math.random() - 0.5) * 1.1,
+        vy: type === "spark" ? -(1.4 + Math.random()) : -(0.5 + Math.random() * 0.7),
+        life: 1.0,
+      });
+    }
+
+    function getThemeColors() {
+      const dark = document.body.classList.contains("dark-cms");
+      return {
+        floor: dark ? "#0b1220" : "#f1f5f9",
+        grid: dark ? "#1e293b" : "#e2e8f0",
+        wall: dark ? "#162033" : "#e2e8f0",
+        desk: dark ? "#334155" : "#cbd5e1",
+        deskTop: dark ? "#475569" : "#ffffff",
+        stroke: dark ? "#e2e8f0" : "#1e293b",
+        text: dark ? "#f1f5f9" : "#0f172a",
+        muted: dark ? "#94a3b8" : "#64748b",
+        bubbleBg: dark ? "#1e293b" : "#ffffff",
+        skin: "#fde68a",
+      };
+    }
+
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    function drawOfficeRoom(c, t) {
+      // พื้นห้อง + ตารางกริดอ่อน ๆ
+      ctx.fillStyle = c.floor;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      ctx.fillStyle = c.wall;
+      ctx.fillRect(0, 0, LOGICAL_W, 84);
+
+      ctx.strokeStyle = c.grid;
+      ctx.lineWidth = 1;
+      for (let gx = 40; gx < LOGICAL_W; gx += 40) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 84);
+        ctx.lineTo(gx, LOGICAL_H);
+        ctx.stroke();
+      }
+      for (let gy = 120; gy < LOGICAL_H; gy += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(LOGICAL_W, gy);
+        ctx.stroke();
+      }
+
+      // ป้ายหัวห้อง
+      ctx.fillStyle = c.muted;
+      ctx.font = "700 11px Inter, sans-serif";
+      ctx.fillText("STUDIO FLOOR · PJ22 CLEANER & PJ20 LORE PIPELINE", 24, 30);
+
+      // ชั้นวางหนังสือ Canon (มุมขวาบน)
+      const sx = SHELF_POS.x - 40;
+      const sy = 26;
+      drawRoundedRect(sx, sy, 88, 66, 8);
+      ctx.fillStyle = c.deskTop;
+      ctx.fill();
+      ctx.strokeStyle = c.stroke;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // หนังสือสีสันบนชั้นตามจำนวน shelfBooks
+      const bookColors = ["#4f46e5", "#10b981", "#0ea5e9", "#f59e0b", "#ec4899"];
+      const visibleBooks = Math.min(shelfBooks, 12);
+      for (let i = 0; i < visibleBooks; i++) {
+        ctx.fillStyle = bookColors[i % bookColors.length];
+        ctx.fillRect(sx + 8 + i * 6, sy + 26, 4.5, 28);
+      }
+      ctx.fillStyle = c.text;
+      ctx.font = "700 10px monospace";
+      ctx.fillText(`CANON: ${shelfBooks}`, sx + 12, sy + 18);
+
+      // โต๊ะทำงาน 4 ตัว
+      WORKERS.forEach((w, idx) => {
+        const dx = w.deskX - 58;
+        const dy = w.deskY + 18;
+        drawRoundedRect(dx, dy, 116, 42, 8);
+        ctx.fillStyle = c.deskTop;
+        ctx.fill();
+        ctx.strokeStyle = idx === selectedIdx ? "#4f46e5" : c.stroke;
+        ctx.lineWidth = idx === selectedIdx ? 2.5 : 1.75;
+        ctx.stroke();
+
+        // จอมอนิเตอร์จิ๋วบนโต๊ะ
+        drawRoundedRect(w.deskX - 22, dy + 6, 44, 20, 4);
+        ctx.fillStyle = w.state === "ERROR" ? "#ef4444" : (w.state === "WORKING" ? "#4f46e5" : c.desk);
+        ctx.fill();
+        if (w.state === "WORKING") {
+          // เส้นแสงจำลองโค้ด/ข้อความวิ่งบนจอ
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          const w1 = 14 + Math.sin(t * 0.015 + idx) * 8;
+          ctx.fillRect(w.deskX - 16, dy + 11, w1, 2.5);
+          ctx.fillRect(w.deskX - 16, dy + 16, 22, 2.5);
+        }
+
+        // ป้ายชื่อใต้โต๊ะ
+        ctx.fillStyle = c.muted;
+        ctx.font = "700 11px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`${w.id} · ${w.role}`, w.deskX, dy + 58);
+        ctx.textAlign = "left";
+      });
+    }
+
+    function drawWorker(w, idx, c, t) {
+      // คำนวณการเด้ง/โยกตัวตามท่าทางทั้ง 6 แบบ
+      let bobY = Math.sin(t * 0.004 + idx) * 2;
+      let tilt = 0;
+      let armWave = 0;
+
+      if (w.state === "WORKING") {
+        bobY = Math.sin(t * 0.02 + idx) * 1.5;
+        armWave = Math.sin(t * 0.035 + idx) * 6;
+      } else if (w.state === "WALKING") {
+        bobY = Math.abs(Math.sin(t * 0.018 + idx)) * -7;
+        tilt = Math.sin(t * 0.018 + idx) * 0.1;
+      } else if (w.state === "HITL_WAIT") {
+        bobY = Math.abs(Math.sin(t * 0.014 + idx)) * -10;
+      } else if (w.state === "ERROR") {
+        tilt = Math.sin(t * 0.06) * 0.08;
+      }
+
+      ctx.save();
+      ctx.translate(w.x, w.y + bobY);
+      ctx.rotate(tilt);
+
+      // วงแหวนไฮไลต์ตัวที่ถูกเลือก
+      if (idx === selectedIdx) {
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 28, 10, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = "#4f46e5";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // เงาใต้เท้า
+      ctx.beginPath();
+      ctx.ellipse(0, 12, 18, 6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.16)";
+      ctx.fill();
+
+      // ลำตัว (Paper-Doll Capsule)
+      drawRoundedRect(-15, -24, 30, 32, 12);
+      ctx.fillStyle = w.shirt;
+      ctx.fill();
+      ctx.strokeStyle = c.stroke;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // หัว
+      ctx.beginPath();
+      ctx.arc(0, -38, 16, 0, Math.PI * 2);
+      ctx.fillStyle = c.skin;
+      ctx.fill();
+      ctx.stroke();
+
+      // หมวก/ผมด้านบนบอกบทบาท
+      ctx.beginPath();
+      ctx.arc(0, -42, 16, Math.PI, Math.PI * 2);
+      ctx.fillStyle = w.hat;
+      ctx.fill();
+      ctx.stroke();
+
+      // ตา (เปลี่ยนสีหน้าตาม State)
+      ctx.fillStyle = "#0f172a";
+      if (w.state === "COOLDOWN") {
+        // ตาหลับพักผ่อน
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-8, -37); ctx.lineTo(-3, -37);
+        ctx.moveTo(3, -37);  ctx.lineTo(8, -37);
+        ctx.strokeStyle = "#0f172a";
+        ctx.stroke();
+      } else if (w.state === "ERROR") {
+        // ตา X_X
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-8, -40); ctx.lineTo(-3, -35);
+        ctx.moveTo(-3, -40); ctx.lineTo(-8, -35);
+        ctx.moveTo(3, -40);  ctx.lineTo(8, -35);
+        ctx.moveTo(8, -40);  ctx.lineTo(3, -35);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(-5.5, -37, 2.2, 0, Math.PI * 2);
+        ctx.arc(5.5, -37, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // แขนซ้าย-ขวา (ขยับรัวตอน WORKING หรือชูตอน HITL_WAIT)
+      ctx.fillStyle = c.skin;
+      ctx.strokeStyle = c.stroke;
+      ctx.lineWidth = 1.8;
+      const leftArmY = w.state === "HITL_WAIT" ? -28 : -8 + armWave;
+      const rightArmY = w.state === "HITL_WAIT" ? -28 : -8 - armWave;
+      ctx.beginPath(); ctx.arc(-18, leftArmY, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(18, rightArmY, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // พร็อพตามท่าทาง: แก้วกาแฟ / หนังสือที่ถือไปส่ง / ป้าย !
+      if (w.state === "COOLDOWN") {
+        drawRoundedRect(14, -14, 11, 12, 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.stroke();
+      }
+      if (w.carrying) {
+        drawRoundedRect(-10, -20, 20, 14, 3);
+        ctx.fillStyle = "#10b981";
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.restore();
+
+      // Speech Bubble จิ๋วบนหัว (แสดงสถานะอ่านง่ายใน 1 วินาที)
+      const bx = w.x;
+      const by = w.y - 72 + bobY * 0.5;
+      let badgeColor = c.stroke;
+      if (w.state === "WORKING") badgeColor = "#4f46e5";
+      if (w.state === "COOLDOWN") badgeColor = "#f59e0b";
+      if (w.state === "HITL_WAIT") badgeColor = "#d97706";
+      if (w.state === "ERROR") badgeColor = "#ef4444";
+
+      const text = w.state === "HITL_WAIT" ? `! ${w.label}` : w.label;
+      ctx.font = "700 11px monospace";
+      const tw = ctx.measureText(text).width + 16;
+      drawRoundedRect(bx - tw / 2, by - 13, tw, 22, 11);
+      ctx.fillStyle = c.bubbleBg;
+      ctx.fill();
+      ctx.strokeStyle = badgeColor;
+      ctx.lineWidth = 1.75;
+      ctx.stroke();
+
+      ctx.fillStyle = badgeColor;
+      ctx.textAlign = "center";
+      ctx.fillText(text, bx, by + 2);
+      ctx.textAlign = "left";
+    }
+
+    function drawParticles(c) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.022;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        if (p.type === "paper") {
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = "#4f46e5";
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(p.x, p.y, 7, 9);
+          ctx.strokeRect(p.x, p.y, 7, 9);
+        } else if (p.type === "zzz") {
+          ctx.fillStyle = "#f59e0b";
+          ctx.font = "700 11px monospace";
+          ctx.fillText("z", p.x, p.y);
+        } else if (p.type === "spark") {
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // [BASELINE] Loop หลัก (หยุดอัตโนมัติเมื่อพับแท็บด้วย document.hidden)
+    // =========================================================================
+    let lastSimTick = 0;
+    let frameCount = 0;
+    let lastFpsTime = performance.now();
+
+    function tick(now) {
+      if (!document.hidden && viewMode === "2d") {
+        const c = getThemeColors();
+
+        // อัปเดตตำแหน่งเดิน + สร้างพาร์ติเคิลตาม State
+        WORKERS.forEach((w) => {
+          const dx = w.targetX - w.x;
+          const dy = w.targetY - w.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 2) {
+            w.x += (dx / dist) * 2.2;
+            w.y += (dy / dist) * 2.2;
+          } else if (w.state === "WALKING" && w.carrying) {
+            // ถึงชั้น Canon แล้ววางหนังสือแล้วเดินกลับโต๊ะ
+            shelfBooks += 1;
+            w.carrying = false;
+            w.targetX = w.deskX;
+            w.targetY = w.deskY;
+            w.label = "Returning";
+            pushLog(`${w.id} shelved book #${shelfBooks} -> returning to desk`);
+            refreshInspectors();
+          } else if (w.state === "WALKING" && !w.carrying && Math.abs(w.x - w.deskX) < 5) {
+            w.state = "WORKING";
+            w.progress = 10;
+            w.label = "Ch.0" + (15 + shelfBooks);
+            refreshInspectors();
+          }
+
+          if (w.state === "WORKING" && Math.random() < 0.06) {
+            spawnParticle(w.x + (Math.random() - 0.5) * 16, w.y - 12, "paper");
+          } else if (w.state === "COOLDOWN" && Math.random() < 0.04) {
+            spawnParticle(w.x + 18, w.y - 45, "zzz");
+          } else if (w.state === "ERROR" && Math.random() < 0.12) {
+            spawnParticle(w.x + (Math.random() - 0.5) * 14, w.y - 50, "spark");
+          }
+        });
+
+        // ระบบจำลองความคืบหน้าอัตโนมัติทุก 1.2 วินาที
+        if (autoSim && now - lastSimTick > 1200) {
+          lastSimTick = now;
+          WORKERS.forEach((w) => {
+            if (w.state === "WORKING") {
+              w.progress = Math.min(100, w.progress + 12);
+              if (w.progress >= 100) {
+                w.state = "WALKING";
+                w.carrying = true;
+                w.targetX = SHELF_POS.x - 42;
+                w.targetY = SHELF_POS.y + 48;
+                w.label = "Deliver!";
+              }
+            }
+          });
+          refreshInspectors();
+        }
+
+        drawOfficeRoom(c, now);
+        WORKERS.forEach((w, idx) => drawWorker(w, idx, c, now));
+        drawParticles(c);
+
+        frameCount++;
+        if (now - lastFpsTime >= 1000) {
+          document.getElementById("fps-badge").textContent = `${frameCount} fps`;
+          frameCount = 0;
+          lastFpsTime = now;
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("DOMContentLoaded", () => {
+      hydrateIcons();
+      resizeCanvas();
+      updateSelectedLabel();
+      document.getElementById("event-log").textContent = logs.join("\n");
+      refreshInspectors();
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1041 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace Ecosystem Radar — Lazy Summary Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%234338ca%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2243%22%20text-anchor%3D%22middle%22%20font-family%3D%22system-ui%2CSegoe%20UI%2CArial%2Csans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22800%22%20fill%3D%22%23ffffff%22%3EEC%3C%2Ftext%3E%3C%2Fsvg%3E" />
+  <style>
+    /* =========================================================================
+     * [BASELINE] สไตล์หลัก Daylight + Dark Mode (body.dark-cms) แบบ Zero-Build
+     * ใช้โทนเดียวกับ stage.html และ index.html ของ Lazy Summary Studio
+     * ========================================================================= */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --err: #dc2626;
+      --err-soft: #fef2f2;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    body.dark-cms {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-soft: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #818cf8;
+      --accent-soft: #1e1b4b;
+      --ok: #34d399;
+      --ok-soft: #064e3b;
+      --warn: #fbbf24;
+      --warn-soft: #451a03;
+      --err: #f87171;
+      --err-soft: #450a0a;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* แถบหัวด้านบนแบบ Sticky */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 8px; }
+
+    /* โครงสร้างหน้าหลัก */
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* แถบ KPI สรุปภาพรวม */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      font-family: var(--mono);
+      line-height: 1.15;
+    }
+    .kpi-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* แถบแท็บและช่องค้นหา */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .tab-count {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+    }
+    .tab-btn.active .tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .input, .select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--accent); }
+    .input { min-width: 240px; }
+
+    /* กล่องตารางและรายการ */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 10px 14px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-soft); }
+
+    /* ป้ายสถานะ (Badges & Pills) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-family: var(--mono);
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .b-ok { background: var(--ok-soft); color: var(--ok); border-color: rgba(16,185,129,0.28); }
+    .b-warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245,158,11,0.3); }
+    .b-err { background: var(--err-soft); color: var(--err); border-color: rgba(239,68,68,0.3); }
+    .b-accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(99,102,241,0.3); }
+    .b-muted { background: var(--surface-soft); color: var(--muted); border-color: var(--border); }
+
+    .mono { font-family: var(--mono); }
+    .muted { color: var(--muted); }
+    .sub-line { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* กลุ่มเม็ด Hardening 6 จุด */
+    .hardening-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .h-pill {
+      font-size: 10px;
+      font-family: var(--mono);
+      padding: 1px 5px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+    .h-on { background: var(--ok-soft); color: var(--ok); border-color: rgba(16,185,129,0.35); }
+    .h-off { background: var(--surface-soft); color: var(--muted); opacity: 0.65; }
+
+    /* กริดสำหรับ Port Radar และ Starter Kits */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+      padding: 16px;
+    }
+    .mini-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .port-card-conflict { border-color: var(--err); background: var(--err-soft); }
+    .port-card-online { border-color: var(--ok); }
+
+    /* Toast แจ้งเตือนมุมขวาล่าง */
+    #toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================================
+       1. TOP NAVIGATION BAR
+       ========================================================================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 3v4M12 17v4M3 12h4M17 12h4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Workspace Ecosystem Radar</h1>
+          <div class="brand-sub" id="lbl-root-meta">Scanning disk + Starter Kits + Runtime...</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <a href="/" class="btn" title="Back to Lazy Summary Studio">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Studio</span>
+        </a>
+        <a href="/stage" class="btn" title="Open 2D Office Stage">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          <span>2D Stage</span>
+        </a>
+        <button class="btn" id="btn-stop-all" onclick="stopAllServices()" title="Stop all online studio servers (keeps Port 8800 running)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+          <span>Stop All</span>
+        </button>
+        <button class="btn" id="btn-refresh" onclick="loadEcosystem()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>Refresh</span>
+        </button>
+        <button class="btn" id="btn-theme" onclick="toggleTheme()" title="Toggle Light / Dark Theme">
+          <span id="theme-icon"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       2. MAIN WORKSPACE
+       ========================================================================= -->
+  <main class="shell">
+    <!-- แถบ KPI สรุปภาพรวม -->
+    <section class="kpi-grid" id="kpi-strip"></section>
+
+    <!-- แถบสลับแท็บ + ตัวกรอง -->
+    <section class="toolbar">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="web_studios" onclick="switchTab('web_studios')">
+          <span>Web Studios</span>
+          <span class="tab-count" id="cnt-ws">0</span>
+        </button>
+        <button class="tab-btn" data-tab="extensions" onclick="switchTab('extensions')">
+          <span>Chrome Extensions</span>
+          <span class="tab-count" id="cnt-ext">0</span>
+        </button>
+        <button class="tab-btn" data-tab="ports" onclick="switchTab('ports')">
+          <span>Port Radar</span>
+          <span class="tab-count" id="cnt-ports">0</span>
+        </button>
+        <button class="tab-btn" data-tab="discover" onclick="switchTab('discover')">
+          <span>Auto-Discover &amp; Kits</span>
+          <span class="tab-count" id="cnt-unreg">0</span>
+        </button>
+        <button class="tab-btn" data-tab="audit" onclick="switchTab('audit')">
+          <span>Audit Station</span>
+          <span class="tab-count" id="cnt-audit">-</span>
+        </button>
+      </div>
+
+      <div class="filters">
+        <input
+          id="inp-filter"
+          class="input"
+          type="text"
+          placeholder="Search name, folder, port, module..."
+          oninput="renderActiveTab()"
+        />
+        <select id="sel-tier" class="select" onchange="renderActiveTab()">
+          <option value="all">All Tiers</option>
+          <option value="registered">Registered Only</option>
+          <option value="unregistered">Unregistered Only</option>
+          <option value="drift">Version Drift Only</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- พื้นที่แสดงผลตามแท็บที่เลือก -->
+    <section id="tab-content"></section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    /* =========================================================================
+     * [BASELINE] สถานะหลักของหน้า Ecosystem Radar
+     * ========================================================================= */
+    const State = {
+      data: null,
+      hygiene: null,
+      activeTab: "web_studios",
+      busyPaths: new Set(),
+      runningAudit: false,
+    };
+
+    const ICONS = {
+      sun: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+      moon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+      plus: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`,
+      power: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>`,
+      extLink: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>`,
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    /* =========================================================================
+     * ระบบธีม Daylight / Dark Mode (ซิงค์คีย์ lazy_studio_theme กับหน้าหลัก)
+     * ========================================================================= */
+    function applyTheme() {
+      const saved = localStorage.getItem("lazy_studio_theme") || "light";
+      const isDark = saved === "dark";
+      document.body.classList.toggle("dark-cms", isDark);
+      document.getElementById("theme-icon").innerHTML = isDark ? ICONS.sun : ICONS.moon;
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.contains("dark-cms");
+      localStorage.setItem("lazy_studio_theme", isDark ? "light" : "dark");
+      applyTheme();
+    }
+
+    /* =========================================================================
+     * โหลดข้อมูลจาก /api/ecosystem และสั่งงาน Register / Service Toggle
+     * ========================================================================= */
+    async function loadEcosystem() {
+      const btn = document.getElementById("btn-refresh");
+      btn.disabled = true;
+      try {
+        const [ecoRes, hygRes] = await Promise.all([
+          fetch("/api/ecosystem", { cache: "no-store" }),
+          fetch("/api/hygiene", { cache: "no-store" }),
+        ]);
+        const json = await ecoRes.json();
+        if (!json.ok) throw new Error(json.error || "Failed to load ecosystem");
+        State.data = json;
+        try {
+          const hyg = await hygRes.json();
+          if (hyg && hyg.ok) State.hygiene = hyg;
+        } catch (_) {}
+        renderAll();
+      } catch (err) {
+        showToast("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function runHygieneAudit() {
+      if (State.runningAudit) return;
+      State.runningAudit = true;
+      renderActiveTab();
+      try {
+        const res = await fetch("/api/hygiene/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ threshold_mb: 100 }),
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Audit failed");
+        State.hygiene = json;
+        showToast("Monthly Hygiene Audit completed.");
+        renderAll();
+      } catch (err) {
+        showToast("Audit Error: " + err.message);
+      } finally {
+        State.runningAudit = false;
+        renderActiveTab();
+      }
+    }
+
+    async function registerRepoFromEl(el) {
+      const targetPath = el.getAttribute("data-path");
+      if (!targetPath || State.busyPaths.has(targetPath)) return;
+      State.busyPaths.add(targetPath);
+      el.disabled = true;
+      try {
+        const res = await fetch("/api/profile/add", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: targetPath }),
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Register failed");
+        showToast("Registered: " + (json.info?.name || targetPath));
+        await loadEcosystem();
+      } catch (err) {
+        showToast("Error: " + err.message);
+      } finally {
+        State.busyPaths.delete(targetPath);
+      }
+    }
+
+    async function registerAllUnregistered() {
+      const list = State.data?.unregistered || [];
+      if (!list.length) return;
+      let okCount = 0;
+      for (const item of list) {
+        try {
+          const res = await fetch("/api/profile/add", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ path: item.path }),
+          });
+          const json = await res.json();
+          if (json.ok) okCount++;
+        } catch (_) {}
+      }
+      showToast(`Registered ${okCount} / ${list.length} repositories`);
+      await loadEcosystem();
+    }
+
+    async function stopAllServices() {
+      const online = State.data?.summary?.online_services || 0;
+      if (!online) {
+        showToast("No studio services are currently online.");
+        return;
+      }
+      const btn = document.getElementById("btn-stop-all");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/service/stop-all", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Stop all failed");
+        showToast(`Stopped ${json.stopped_count} service(s).`);
+        setTimeout(loadEcosystem, 600);
+      } catch (err) {
+        showToast("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function toggleServiceFromEl(el) {
+      const targetPath = el.getAttribute("data-path");
+      if (!targetPath || State.busyPaths.has(targetPath)) return;
+      State.busyPaths.add(targetPath);
+      el.disabled = true;
+      try {
+        const res = await fetch("/api/service/toggle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: targetPath, action: "toggle" }),
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Toggle failed");
+        showToast(json.message || "Service updated");
+        setTimeout(loadEcosystem, 600);
+      } catch (err) {
+        showToast("Error: " + err.message);
+      } finally {
+        State.busyPaths.delete(targetPath);
+      }
+    }
+
+    function switchTab(tab) {
+      State.activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+      });
+      renderActiveTab();
+    }
+
+    /* =========================================================================
+     * ส่วนเรนเดอร์ UI แต่ละโซน
+     * ========================================================================= */
+    function renderAll() {
+      const d = State.data;
+      if (!d) return;
+      const s = d.summary;
+
+      document.getElementById("lbl-root-meta").textContent =
+        `${d.Workspace_root}  •  Synced ${d.generated_at}`;
+
+      document.getElementById("cnt-ws").textContent = s.total_web_studios;
+      document.getElementById("cnt-ext").textContent = s.total_extensions;
+      document.getElementById("cnt-ports").textContent = (d.ports || []).length;
+      document.getElementById("cnt-unreg").textContent = s.unregistered_count;
+      const h = State.hygiene;
+      const auditBadge = document.getElementById("cnt-audit");
+      if (auditBadge) {
+        auditBadge.textContent = h ? (h.is_due ? "DUE" : "OK") : "-";
+      }
+
+      const kpis = [
+        { label: "Web Studios", val: s.total_web_studios, meta: `Kit audit: ${s.webstudio_last_audited}`, cls: "" },
+        { label: "Chrome Extensions", val: s.total_extensions, meta: `Kit audit: ${s.extension_last_audited}`, cls: "" },
+        { label: "Services Online", val: s.online_services, meta: "Live localhost ports", cls: s.online_services > 0 ? "color:var(--ok)" : "" },
+        { label: "Registered in Studio", val: s.registered_count, meta: "Tracked in targets_profile", cls: "" },
+        { label: "Unregistered Found", val: s.unregistered_count, meta: "Ready for 1-click add", cls: s.unregistered_count > 0 ? "color:var(--warn)" : "color:var(--ok)" },
+        { label: "Version Drift / Conflicts", val: `${s.version_drift_count} / ${s.port_conflict_count}`, meta: "Disk vs Kit / Port clash", cls: (s.version_drift_count + s.port_conflict_count) > 0 ? "color:var(--err)" : "color:var(--ok)" },
+      ];
+
+      document.getElementById("kpi-strip").innerHTML = kpis.map((k) => `
+        <div class="kpi-card">
+          <div class="kpi-label">${escapeHtml(k.label)}</div>
+          <div class="kpi-value" style="${k.cls}">${escapeHtml(k.val)}</div>
+          <div class="kpi-meta">${escapeHtml(k.meta)}</div>
+        </div>
+      `).join("");
+
+      renderActiveTab();
+    }
+
+    function matchesFilter(item, query, filterMode) {
+      if (filterMode === "registered" && !item.registered) return false;
+      if (filterMode === "unregistered" && item.registered) return false;
+      if (filterMode === "drift" && !item.version_drift) return false;
+      if (!query) return true;
+      const hay = [
+        item.pj, item.folder, item.name, item.tier, item.type,
+        item.port, ...(item.addons || []), ...(item.shared_modules || []),
+        ...(item.ui_shell || []), ...(item.permissions || []),
+      ].join(" ").toLowerCase();
+      return hay.includes(query);
+    }
+
+    function renderHardeningPills(h) {
+      if (!h) return `<span class="badge b-muted">No hardening profile</span>`;
+      const keys = [
+        ["safe_subpath", "SafePath"],
+        ["atomic_json", "Atomic"],
+        ["soft_delete", "Trash"],
+        ["thread_lock", "Lock"],
+        ["dark_mode", "Dark"],
+        ["icons_hydrate", "Icons"],
+      ];
+      return `<div class="hardening-row">${keys.map(([k, lbl]) =>
+        `<span class="h-pill ${h[k] ? "h-on" : "h-off"}">${lbl}</span>`
+      ).join("")}</div>`;
+    }
+
+    function renderActiveTab() {
+      if (!State.data) return;
+      const q = (document.getElementById("inp-filter").value || "").trim().toLowerCase();
+      const mode = document.getElementById("sel-tier").value;
+      const host = document.getElementById("tab-content");
+
+      if (State.activeTab === "web_studios") {
+        const rows = (State.data.web_studios || []).filter((x) => matchesFilter(x, q, mode));
+        host.innerHTML = `
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Local Web Studios &amp; Projects (${rows.length})</h2>
+              <span class="sub-line mono">Port Convention: 8800 + PJ#  •  Shared CDP: 9222</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>PJ</th>
+                    <th>Project</th>
+                    <th>Version (Disk / Kit)</th>
+                    <th>Port &amp; Runtime</th>
+                    <th>Hardening Matrix</th>
+                    <th>Studio Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.length ? rows.map((r) => `
+                    <tr>
+                      <td><span class="badge b-accent">${escapeHtml(r.pj)}</span></td>
+                      <td>
+                        <div style="font-weight:600">${escapeHtml(r.name)}</div>
+                        <div class="sub-line mono">${escapeHtml(r.folder)}${r.has_extension_dir ? ' • <span class="badge b-accent">Hybrid MV3</span>' : ''}</div>
+                        ${r.addons.length ? `<div class="sub-line">Add-ons: ${r.addons.map((a) => `<span class="badge b-muted">${escapeHtml(a)}</span>`).join(" ")}</div>` : ""}
+                      </td>
+                      <td class="mono">
+                        <div>Disk: <strong>${escapeHtml(r.disk_version)}</strong></div>
+                        <div class="sub-line">Kit: ${escapeHtml(r.registry_version)}</div>
+                        ${r.version_drift ? `<span class="badge b-err" style="margin-top:4px">Version Drift</span>` : ""}
+                      </td>
+                      <td>
+                        ${r.port ? `
+                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                            <span class="badge ${r.service_online ? "b-ok" : "b-muted"}">:${r.port} ${r.service_online ? "ON" : "OFF"}</span>
+                            ${r.service_online ? `<a class="btn btn-xs" href="http://127.0.0.1:${r.port}/" target="_blank" rel="noreferrer">${ICONS.extLink} Open</a>` : ""}
+                            ${r.registered && r.has_bat ? `<button class="btn btn-xs" data-path="${escapeHtml(r.path)}" onclick="toggleServiceFromEl(this)">${ICONS.power} ${r.service_online ? "Stop" : "Start"}</button>` : ""}
+                          </div>
+                          ${r.port_mismatch ? `<div class="sub-line" style="color:var(--warn)">Expected :${r.expected_port}</div>` : ""}
+                        ` : `<span class="badge b-muted">No server</span>`}
+                      </td>
+                      <td>${renderHardeningPills(r.hardening)}</td>
+                      <td>
+                        ${r.registered
+                          ? `<span class="badge b-ok">Registered</span>`
+                          : `<button class="btn btn-xs btn-primary" data-path="${escapeHtml(r.path)}" onclick="registerRepoFromEl(this)">${ICONS.plus} Register</button>`}
+                        <div class="sub-line">${escapeHtml(r.tier)}</div>
+                      </td>
+                    </tr>
+                  `).join("") : `<tr><td colspan="6" class="empty-state">No projects match the current filter.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (State.activeTab === "extensions") {
+        const rows = (State.data.extensions || []).filter((x) => matchesFilter(x, q, mode));
+        host.innerHTML = `
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Chrome Extensions MV3 Fleet (${rows.length})</h2>
+              <span class="sub-line mono"><WORKSPACE_ROOT>/Extension_Chrome</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Extension</th>
+                    <th>Version (Disk / Kit)</th>
+                    <th>UI Shell &amp; Modules</th>
+                    <th>Permissions &amp; CWS Signals</th>
+                    <th>Studio Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.length ? rows.map((e) => `
+                    <tr>
+                      <td>
+                        <div style="font-weight:600">${escapeHtml(e.name)}</div>
+                        <div class="sub-line mono">${escapeHtml(e.folder)}</div>
+                        <div class="sub-line">${escapeHtml(e.tier)}</div>
+                      </td>
+                      <td class="mono">
+                        <div>Disk: <strong>${escapeHtml(e.disk_version)}</strong></div>
+                        <div class="sub-line">Kit: ${escapeHtml(e.registry_version)}</div>
+                        ${e.version_drift ? `<span class="badge b-err" style="margin-top:4px">Version Drift</span>` : ""}
+                      </td>
+                      <td>
+                        <div style="display:flex;flex-wrap:wrap;gap:4px">
+                          ${(e.ui_shell || []).map((u) => `<span class="badge b-accent">${escapeHtml(u)}</span>`).join("")}
+                          ${(e.shared_modules || []).map((m) => `<span class="badge b-muted">${escapeHtml(m)}</span>`).join("")}
+                        </div>
+                      </td>
+                      <td>
+                        <div style="display:flex;flex-wrap:wrap;gap:4px">
+                          ${(e.cws_flags || []).map((f) => `<span class="badge b-warn">${escapeHtml(f)}</span>`).join("")}
+                          ${!(e.cws_flags || []).length ? `<span class="badge b-ok">Clean Perms</span>` : ""}
+                        </div>
+                        <div class="sub-line mono">${escapeHtml((e.permissions || []).join(", ") || "zero-permission")}</div>
+                      </td>
+                      <td>
+                        ${e.registered
+                          ? `<span class="badge b-ok">Registered</span>`
+                          : `<button class="btn btn-xs btn-primary" data-path="${escapeHtml(e.path)}" onclick="registerRepoFromEl(this)">${ICONS.plus} Register</button>`}
+                      </td>
+                    </tr>
+                  `).join("") : `<tr><td colspan="5" class="empty-state">No extensions match the current filter.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (State.activeTab === "ports") {
+        const ports = State.data.ports || [];
+        host.innerHTML = `
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Localhost Port Allocation Map (${ports.length} active slots)</h2>
+              <span class="sub-line mono">Formula: 8800 (Hub) + 8811–8899 (PJxx) + 9222 (Shared Chrome CDP)</span>
+            </div>
+            <div class="card-grid">
+              ${ports.map((p) => `
+                <div class="mini-card ${p.conflict ? "port-card-conflict" : (p.online ? "port-card-online" : "")}">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                    <span class="mono" style="font-size:16px;font-weight:700">:${p.port}</span>
+                    <div style="display:flex;gap:4px">
+                      ${p.conflict ? `<span class="badge b-err">CONFLICT</span>` : ""}
+                      <span class="badge ${p.online ? "b-ok" : "b-muted"}">${p.online ? "ONLINE" : "IDLE"}</span>
+                    </div>
+                  </div>
+                  ${p.owners.map((o) => `
+                    <div>
+                      <div style="font-weight:600;font-size:12.5px">${escapeHtml(o.name)}</div>
+                      <div class="sub-line mono">${escapeHtml(o.folder)}</div>
+                    </div>
+                  `).join("")}
+                  ${p.online ? `<div style="margin-top:4px"><a class="btn btn-xs" href="http://127.0.0.1:${p.port}/" target="_blank" rel="noreferrer">${ICONS.extLink} Open localhost:${p.port}</a></div>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (State.activeTab === "audit") {
+        const h = State.hygiene || {};
+        const hs = h.summary || {};
+        const bloat = h.bloat || [];
+        const miss = h.missing_lazyignore || [];
+        const portWarn = h.portability || [];
+        const lastTxt = h.audited_at
+          ? `Last audited: ${h.audited_at} (${h.days_since ?? 0}d ago • cadence: every ${h.due_days || 30}d)`
+          : "Never audited yet — run once to set your monthly baseline.";
+        host.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">
+                    Monthly Workspace Audit Station
+                    <span class="badge ${h.is_due ? "b-warn" : "b-ok"}">${h.is_due ? "DUE" : "HEALTHY"}</span>
+                  </h2>
+                  <div class="sub-line mono">${escapeHtml(lastTxt)}</div>
+                </div>
+                <button class="btn btn-primary" onclick="runHygieneAudit()" ${State.runningAudit ? "disabled" : ""}>
+                  ${State.runningAudit ? "Scanning..." : "Run Audit Now"}
+                </button>
+              </div>
+              <div class="card-grid">
+                <div class="mini-card">
+                  <div class="kpi-label">Heavy Folders (&gt;= ${escapeHtml(h.threshold_mb || 100)} MB)</div>
+                  <div class="kpi-value" style="${bloat.length ? "color:var(--warn)" : "color:var(--ok)"}">${bloat.length}</div>
+                  <div class="sub-line">${bloat.length ? bloat.map((b) => `<div class="mono">${escapeHtml(b.rel_path)} (${b.size_mb} MB)</div>`).join("") : "All code folders lean."}</div>
+                </div>
+                <div class="mini-card">
+                  <div class="kpi-label">Missing .lazyignore</div>
+                  <div class="kpi-value" style="${miss.length ? "color:var(--err)" : "color:var(--ok)"}">${miss.length}</div>
+                  <div class="sub-line">${miss.length ? miss.map((m) => `<span class="badge b-err">${escapeHtml(m)}</span>`).join(" ") : "All data-bearing projects protected."}</div>
+                </div>
+                <div class="mini-card">
+                  <div class="kpi-label">machine_config.json</div>
+                  <div class="kpi-value" style="${hs.machine_config_exists ? "color:var(--ok)" : "color:var(--err)"}">${hs.machine_config_exists ? "OK" : "MISSING"}</div>
+                  <div class="sub-line">Portability notices: ${portWarn.length} (tools/legacy scripts)</div>
+                </div>
+              </div>
+            </div>
+            ${portWarn.length ? `
+              <div class="panel">
+                <div class="panel-head">
+                  <h2 class="panel-title">Portability Notices (${portWarn.length})</h2>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Tag</th><th>File</th></tr></thead>
+                    <tbody>
+                      ${portWarn.map((w) => `<tr><td><span class="badge b-muted">${escapeHtml(w.tag)}</span></td><td class="mono">${escapeHtml(w.file)}</td></tr>`).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+        return;
+      }
+
+      // แท็บ Auto-Discover & Starter Kits
+      const unreg = State.data.unregistered || [];
+      const kits = State.data.starter_kits || [];
+      host.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Auto-Discovered Unregistered Repositories (${unreg.length})</h2>
+              ${unreg.length ? `<button class="btn btn-primary btn-xs" onclick="registerAllUnregistered()">${ICONS.plus} Register All (${unreg.length})</button>` : ""}
+            </div>
+            ${unreg.length ? `
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kind</th>
+                      <th>Name &amp; Folder</th>
+                      <th>Version</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${unreg.map((u) => `
+                      <tr>
+                        <td><span class="badge ${u.kind === "chrome_extension" ? "b-accent" : "b-muted"}">${escapeHtml(u.kind)}</span></td>
+                        <td>
+                          <div style="font-weight:600">${escapeHtml(u.name)}</div>
+                          <div class="sub-line mono">${escapeHtml(u.path)}</div>
+                        </td>
+                        <td class="mono">${escapeHtml(u.version)}</td>
+                        <td>
+                          <button class="btn btn-xs btn-primary" data-path="${escapeHtml(u.path)}" onclick="registerRepoFromEl(this)">${ICONS.plus} Register</button>
+                        </td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<div class="empty-state">All discovered projects and extensions are registered in Lazy Summary Studio.</div>`}
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Starter Kits &amp; Blueprint Registries</h2>
+            </div>
+            <div class="card-grid">
+              ${kits.map((k) => `
+                <div class="mini-card">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                    <strong style="font-size:13.5px">${escapeHtml(k.label)}</strong>
+                    <span class="badge ${k.exists ? "b-ok" : "b-err"}">v${escapeHtml(k.schema_version)}</span>
+                  </div>
+                  <div class="sub-line mono">${escapeHtml(k.path)}</div>
+                  <div class="sub-line">Last audited: <strong>${escapeHtml(k.last_audited)}</strong> • ${k.doc_count} docs</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">
+                    ${(k.docs || []).map((doc) => `<span class="badge b-muted">${escapeHtml(doc)}</span>`).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // เริ่มทำงานเมื่อโหลดหน้า (รองรับ ?tab=audit จากแถบเตือนรายเดือนหน้า Studio)
+    applyTheme();
+    const initialTab = new URLSearchParams(window.location.search).get("tab");
+    if (initialTab && ["web_studios", "extensions", "ports", "discover", "audit"].includes(initialTab)) {
+      switchTab(initialTab);
+    }
+    loadEcosystem();
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "profiles": [
+    {
+      "name": "Example Local Web Studio",
+      "path": "./my_first_studio",
+      "type": "local-web-studio",
+      "last_used": "",
+      "history": []
+    }
+  ]
+}
