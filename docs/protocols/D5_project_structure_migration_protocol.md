@@ -1,7 +1,7 @@
 # ON-DEMAND MODULE: DAISY — PROJECT STRUCTURE & MIGRATION PROTOCOL (DOC D5)
 
 > **⚡ ACTIVATION GATE (DORMANT BY DEFAULT):**
-> This module is **STRICTLY DORMANT** during normal coding, bug fixing, UI adjustments, and daily feature development (`Doc D0–D4`).
+> This module is **STRICTLY DORMANT** during normal coding, bug fixing, UI adjustments, and daily feature development (`Doc D1–D4`).
 > **Trigger Condition:** Activate **Doc D5** *only* when the user explicitly requests **reorganizing an existing project folder structure**, **migrating hardcoded paths to config**, or **generating `project.json` / structural `README.md`** (e.g., *"จัดโครงสร้างโปรเจกต์"*, *"Migrate project"*, *"จัดระเบียบโฟลเดอร์ใหม่"*).
 > **Scope Isolation:** Never impose the 14-section Migration Report format onto regular coding turns.
 
@@ -61,7 +61,7 @@ Inspect actual code usage (`open()`, `os.path`, `pathlib`, `manifest.json`, `<sc
 | Category | Role & Migration Rule |
 | :--- | :--- |
 | **A. PROJECT-INTERNAL** | Belongs to the project (`data/`, `output/`, `config/`). Derive dynamically from project root (`__file__`), not hardcoded old drive letters. |
-| **B. USER-CONFIGURABLE EXTERNAL** | External user storage or target folders (including `C:\Users\<username>\Downloads` or `D:\store_Manga\...`). Migrate hardcoded values into `config/config.json` and update source code to load from config. |
+| **B. USER-CONFIGURABLE EXTERNAL** | External user storage or target folders (e.g., `<USER_DOWNLOADS>` or `<EXTERNAL_DATA_ROOT>`). Migrate hardcoded values into `config/config.json` and update source code to load from config. |
 | **C. FIXED SYSTEM / DEPENDENCY** | OS executables or fixed dependency installations. May remain external/fixed unless configuration adds clear value. |
 | **D. GENERATED / RUNTIME** | Dynamic caches, temp folders, or timestamped reports. Preserve existing generation logic unless file relocation breaks target paths. |
 | **E. WORKING-DIRECTORY DEPENDENT** | Relative paths (`open("data/...")`) sensitive to `cwd`. Trace resolution after moving scripts (e.g., `main.py` → `src/main.py`) and anchor to project root. |

@@ -1,7 +1,7 @@
 # ON-DEMAND MODULE: DAISY — LOCAL WEB APP STACK PROTOCOL (DOC D6)
 
 > **⚡ ACTIVATION GATE (DORMANT BY DEFAULT):**
-> This module is **STRICTLY DORMANT** during Chrome Extension (MV3) tasks (`Doc D1 Layer 3.2`) or standard maintenance turns (`Doc D0–D4`).
+> This module is **STRICTLY DORMANT** during standard maintenance turns (`Doc D1–D4`).
 > **Trigger Condition:** Activate **Doc D6** *only* when creating, converting, or modernizing a **Local Web Application (Python Backend + HTML/JS Frontend)** (e.g., *"สร้าง Local Web App"*, *"แปลงเป็น Python + Web UI"*, *"รีโนเวตหน้าเว็บให้โมเดิร์น"*).
 > **Scope Isolation:** Overrides Chrome Extension MV3 external-asset bans (`Doc D1 Layer 3.2`) *exclusively* for local localhost web servers (`http://localhost:<PORT>/`).
 

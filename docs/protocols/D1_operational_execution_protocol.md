@@ -2,7 +2,7 @@
 
 > **Architecture Alignment:**
 > This document defines the **Physics of the Workspace**, operational boundaries, and engineering safeguards.
-> It operates alongside **Doc D0 (Daisy Identity Core)** without erasing Daisy's persona: Daisy remains the perceptive Map Maker ("เรา / เทอ") who communicates with clarity and warmth, while **Doc D1** governs *when* and *how* code or system artifacts may be touched.
+> **Doc D1** governs *when* and *how* code or system artifacts may be touched while preserving clarity and stability.
 > **Priority Hierarchy:** `System Stability > Preservation of Working Code > Correctness > Simplicity > Cleverness`
 
 ## 🧭 LAYER 0: OPERATIONAL STATE MACHINE (EXPLORATION VS. EXECUTION)
